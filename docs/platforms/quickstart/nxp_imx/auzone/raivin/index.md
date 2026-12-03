@@ -4,7 +4,7 @@
 
 The Raivin configuration further extends the perception capabilities of the [Maivin platform](../maivin/index.md) through the addition of the [integrated radar module](../../../../hardware/radar.md) or [LiDAR module](../../../../hardware/lidar.md).  The EdgeFirst Perception Middleware is augmented for Raivin configurations with the fusion service which projects the radar and LiDAR point clouds onto the vision model output to classify targets, produce 3D bounding boxes, and an occupancy grid.  The [EdgeFirst Fusion Model](../../../../../models/fusion/index.md) additionally provides low-level radar data fusion with the vision data.  The low-level radar data is represented as the range and doppler data cube, the EdgeFirst Fusion Model fuses this data with the vision data to provide a more robust perception stack.  The traditional point-cloud data from the radar is also available for use by the Raivin perception stack, and is especially useful for augmenting the object detection and tracking capabilities through the additional parameters offered by the point cloud data.
 
-## System Architecture
+## System Overview
 
 The Raivin runs a Linux operating system based on Toradex's [Torizon OS 7](https://www.toradex.com/torizon), we refer to the operating system as Torizon for Maivin.  The operating system packages include common libraries and tools you would expect to find on a typical embedded Linux operating system focused on computer vision and AI (Python, OpenCV, GStreamer, etc...) along with the Docker container engine for user applications.  Refer to the [Release Notes](../../../../software/release_notes.md) for the versions included in the current release and the [Software Updates](../../../../software/updates.md) for keeping the platform up to date.
 
@@ -13,11 +13,14 @@ Central to the EdgeFirst Platforms is the EdgeFirst Perception Middleware, what 
 In this Quick Start, you will find instructions for:
 
 1. [Setting up your Raivin](setup.md)
-2. [Visiting the Raivin's Web UI](webui.md)
-3. [Recording an MCAP using the Raivin](record.md)
-4. [Uploading the MCAP to EdgeFirst Studio](upload.md)
-5. [Restoring an MCAP into a Dataset](restore.md)
-6. [Split and Tag the Restored Dataset for Training](split.md)
-7. [Training Fusion Model](train.md)
-8. [Validating Fusion Model](validate.md)
-9. [Deploying Fusion Model](deploy.md)
+2. [Recording an MCAP using the Raivin](record.md)
+3. [Uploading the MCAP to EdgeFirst Studio](upload.md)
+4. [Creating a project in EdgeFirst Studio](project.md)
+5. [Restoring the MCAP into a Dataset](restore.md)
+6. [Annotating the Dataset](annotate.md)
+7. [Splitting and Tagging the Dataset for Training](split.md)
+8. [Training a Fusion Model](train.md)
+9. [Validating the Fusion Model](validate.md)
+10. [Deploying the Fusion Model](deploy.md)
+
+Each page links to the next, so you can also just start with [Setup](setup.md) and follow the trail through to deployment.  For a tour of the device's main page, see the [Web UI Walkthrough](webui.md).  Please note that this Raivin Quick Start guide only includes Fusion Model training for 3D models; the Maivin Quick Start contains the steps on how to [train](../maivin/train.md), [validate](../maivin/validate.md), and [deploy](../maivin/deploy.md) 2D models.

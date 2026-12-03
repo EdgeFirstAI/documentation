@@ -253,6 +253,7 @@ nav:
             - platforms/quickstart/nxp_imx/auzone/raivin/upload.md
             - platforms/quickstart/nxp_imx/auzone/raivin/project.md
             - platforms/quickstart/nxp_imx/auzone/raivin/restore.md
+            - platforms/quickstart/nxp_imx/auzone/raivin/annotate.md
             - platforms/quickstart/nxp_imx/auzone/raivin/split.md
             - platforms/quickstart/nxp_imx/auzone/raivin/train.md
             - platforms/quickstart/nxp_imx/auzone/raivin/validate.md
@@ -329,6 +330,7 @@ nav:
       - platforms/configuration/lidar.md
     - Hardware:
       - platforms/hardware/hardware.md
+      - platforms/hardware/performance_scaling.md
       - platforms/hardware/radar.md
       - platforms/hardware/lidar.md
     - Software:

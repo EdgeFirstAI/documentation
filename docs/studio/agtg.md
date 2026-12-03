@@ -31,7 +31,7 @@ There are three steps involved in this process: *Initialize AGTG Server*, *Annot
 
 {{ figure("../datasets/assets/annotations/automatic/agtg-segment-tool.jpg", "Select the AI Segment Tool") }}
 
-Clicking on this feature will prompt you to [start an AGTG server](../datasets/tutorials/annotations/automatic.md#initialize-agtg-server).  This is a cloud based server that hosts SAM2 and the AGTG backend.  As indicated, this server will take some time (~3 minutes) to initialize and once initialized, 15 minutes of inactivity will auto-terminate the server.  This is a safety mechanism to prevent extreme usage of the credits available in your account.  As a safety precaution, ensure that all unused servers are terminated to prevent any unnecessary server costs.
+Clicking on this feature will prompt you to [start an AGTG server](../datasets/tutorials/annotations/automatic.md#initialize-agtg-server).  This is a cloud based server that hosts SAM2 and the AGTG backend.  As indicated, this server will take some time (~3 minutes) to initialize and once initialized, 15 minutes of inactivity will auto-terminate the server.  This is a safety mechanism to prevent extreme usage of the credits available in your account.  As a safety precaution, ensure that all unused servers are terminated to prevent any unnecessary server costs.  When you have finished annotating, click the **Shutdown AGTG Server** button to stop the server.
 
 {{ figure("../datasets/assets/annotations/manual/confirm-agtg-server-launch.jpg", "Launch AGTG Server") }}
 
@@ -62,7 +62,7 @@ Click the PROPAGATE button for SAM2 to start tracking and annotating the objects
 
 {{ figure("../datasets/assets/annotations/automatic/propagation-process.jpg", "Propagation Process") }}
 
-Once the propagation completes, click on "SAVE AIGT ANNOTATIONS" to save the annotations.  This button will save the edited, deleted, or created annotations for this image.  Otherwise, moving to any other image or going to another page will discard the changes.  A completed propagation will show the 2D annotations with masks and 2D bounding boxes for each object across the video frames.  If LiDAR or Radar readings are available in the dataset, the 3D annotations will also be generated.
+Once the propagation completes, click on "SAVE AIGT ANNOTATIONS" to save the annotations. The Studio button is labeled AIGT. That is the name shown for AGTG.  This button will save the edited, deleted, or created annotations for this image.  Otherwise, moving to any other image or going to another page will discard the changes.  A completed propagation will show the 2D annotations with masks and 2D bounding boxes for each object across the video frames.  If LiDAR or Radar readings are available in the dataset, the 3D annotations will also be generated.
 
 !!! tip
     For cases where the object exits and then re-enters the frame, the object might not be tracked properly.  Repeat the steps as necessary to annotate the objects that were missed.

@@ -25,4 +25,6 @@ In this Quick Start, you will find instructions for:
 11. [Validating the Fusion Model](validate.md)
 12. [Deploying the Fusion Model](deploy.md)
 
+If you have already created an account in EdgeFirst Studio and started creating your own personal project, feel free to skip to step 3 for setting up your Raivin.
+
 Each page links to the next, so you can also just start with [EdgeFirst Studio](studio.md) and follow the trail through to deployment.  For a tour of the device's main page, see the [Web UI Walkthrough](webui.md).  Please note that this Raivin Quick Start guide only includes Fusion Model training for 3D models; the Maivin Quick Start contains the steps on how to [train](../maivin/train.md), [validate](../maivin/validate.md), and [deploy](../maivin/deploy.md) 2D models.

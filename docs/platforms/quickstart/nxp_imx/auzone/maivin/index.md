@@ -25,4 +25,6 @@ In this Quick Start, you will find instructions for:
 11. [Validating Vision Model](validate.md)
 12. [Deploying Vision Model](deploy.md)
 
+If you have already created an account in EdgeFirst Studio and started creating your own personal project, feel free to skip to step 3 for setting up your Maivin.
+
 Each page links to the next, so you can also just start with [EdgeFirst Studio](studio.md) and follow the trail through to deployment.  For a tour of the device's main page, see the [Web UI Walkthrough](webui.md).

@@ -1,42 +1,86 @@
 # Deploy Pre-Trained Model on the i.MX 8M Plus
 
-You can deploy your model using Studio Runner - a Python implementation that demonstrates reading from the camera, run model inference, and displays the model outputs in the monitor.
+Once you have profiled and validated your model on the i.MX 8M Plus, you can deploy it to run inference live with the EdgeFirst Live application. This guide walks you through downloading your model from EdgeFirst Studio and running it on the target device.
 
-1. Download the [Studio Runner Python Wheel](../../../../../models/deployment/assets/studio_runner_py-0.0.0-py3-none-any.whl){:download="studio_runner_py-0.0.0-py3-none-any.whl"}
-2. If you don't already have a model, you can download this [sample model](../../../../../models/deployment/assets/coffeecup-yolov8n-segmentation-rgb-640x640-t-266e_quant-u8-i8.tflite){:download="coffeecup-yolov8n-segmentation-rgb-640x640-t-266e_quant-u8-i8.tflite"} to run this example
-3. SCP both the wheel and the model to the i.MX 8M Plus
+## Prerequisites
 
-    ```shell
-    scp studio_runner_py-0.0.0-py3-none-any.whl root@<ip address>:~/
-    scp coffeecup-yolov8n-segmentation-rgb-640x640-t-266e_quant-u8-i8.tflite root@<ip address>:~/
-    ```
+- Completed the [profiling step](profile.md)
+- SSH access to your i.MX 8M Plus device
+- Network connectivity between your development machine and the target
 
-4. On device, create and activate a Python Virtual Environment
+## Installation
 
-    ```shell
-    # python3 -m venv venv --system-site-packages
-    # source venv/bin/activate
-    # pip install --upgrade pip
-    ```
+The EdgeFirst Middleware can be installed on the i.MX 8M Plus using Python's package manager. SSH into your target device and run:
 
-5. Install the Studio Runner wheel; also install the [EdgeFirst Profiler](../../../../../profiler/index.md) for on-target validation alongside it
+```bash
+pip3 install edgefirst
+```
 
-    ```shell
-    # pip install studio_runner_py-0.0.0-py3-none-any.whl
-    # pip install edgefirst-profiler
-    ```
+Example output:
 
-6. Run the program on target
+```
+root@imx8mpevk:~# pip3 install edgefirst
+Collecting edgefirst
+  Downloading edgefirst-1.0.1-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (177 bytes)
+Downloading edgefirst-1.0.1-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (44.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 44.7/44.7 MB 7.1 MB/s  0:00:06
+Installing collected packages: edgefirst
+Successfully installed edgefirst-1.0.1
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+```
 
-    ```shell
-    # studio-runner-py coffeecup-yolov8n-segmentation-rgb-640x640-t-266e_quant-u8-i8.tflite
-    ```
+Alternatively, use a Python virtual environment to isolate dependencies:
 
-    You should see the following display appear on your monitor.  This model should be able to segment coffee cups in the frame.
+```bash
+pip3 install virtualenv
+python3 -m virtualenv venv
+source venv/bin/activate
+pip3 install edgefirst
+```
 
-    {{ figure("../../../../../models/assets/deployment/coffeecup-detection-sample.jpg", "Sample Coffee Cup Detection") }}
+## Download Your Model
 
-!!! note "Official Deployment Applications"
-    Official native deployment applications are still under development.  These instructions are provided to give users starting examples for running the model using Python.
+Sign in to EdgeFirst Studio and download your trained model artifact:
 
-For more deployment examples, you can deploy your model directly from your phone’s browser using [EdgeFirst Studio](../../../../../models/deployment/studio.md).
+```bash
+root@imx8mpevk:~# edgefirst-client login
+> EdgeFirst Studio Username ********
+> EdgeFirst Studio Password ********
+Successfully logged into EdgeFirst Studio as username
+Token for https://edgefirst.studio expires at 2026-12-11 20:12:06 UTC
+```
+
+Download your model artifact (replace with your session ID and model filename):
+
+```bash
+root@imx8mpevk:~# edgefirst-client download-artifact t-1152 MPKcsp19n-seg-coffeecups-t-1152_quant-u8-i8_smart.tflite
+```
+
+## Run Live Camera Mode
+
+Launch the EdgeFirst Live application with your model:
+
+```bash
+edgefirst live --model MPKcsp19n-seg-coffeecups-t-1152_quant-u8-i8_smart.tflite
+```
+
+The application will start streaming inference results from the i.MX 8M Plus camera. Access the live view by opening your browser to `https://<device-ip>` (replace `<device-ip>` with your i.MX 8M Plus IP address).
+
+{{ figure("../../../../../models/assets/deployment/evk-live.png", "EdgeFirst Live Mode on EVK") }}
+
+!!! note "Camera Device"
+    By default, the live mode uses the camera at `/dev/video3`. If your camera is on a different device entry, use the `--camera /dev/videoX` parameter to select the correct camera.
+
+## Record Data for Retraining
+
+You can record MCAP data directly from the live view to improve your model. Click the recorder controls button in the top-right of the web interface to start recording:
+
+{{ figure("../../../../../models/assets/deployment/evk-recorder-controls.png", "MCAP Recorder Controls") }}
+
+Download the MCAP file and upload it to EdgeFirst Studio through the [Snapshot Dashboard](../../../../../studio/snapshots.md#upload-from-mcap-file) to annotate and retrain your model.
+
+## Next Steps
+
+- Explore [MLOps workflows](mlops/index.md) for the complete dataset-to-deployment lifecycle
+- See the [EdgeFirst Perception Developer Guide](../../../../../perception/dev/examples/model.md) for examples querying model outputs using Rust or Python
+- Deploy on other platforms using the [launcher documentation](../../../../../models/deployment/launcher.md)

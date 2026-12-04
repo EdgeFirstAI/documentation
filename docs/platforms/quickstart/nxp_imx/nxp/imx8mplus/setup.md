@@ -34,7 +34,7 @@ In this page you will find instructions to setup the i.MX 8M Plus from start to 
 
     {{ figure("../assets/nxp_bsp_license_agreement.jpg", "NXP License Agreement") }}
 
-2. The BSP should start downloading to your PC as a ZIP file named "LF_v6.18.2-1.0.0_images_IMX8MPEVK.zip" or similar.
+2. The BSP should start downloading to your PC as a ZIP file named "LF_v6.18.2-1.0.0_images_IMX8MPEVK.zip" or similar. Note that you may need to first extract the compressed file (.zip, .zst) into a .wic file before proceeding to the flash process.
 
     {{ figure("../assets/imx8mplus_bsp_download_progress.jpg", "BSP Download Progress") }}
 
@@ -183,4 +183,4 @@ In this page you will find instructions to setup the i.MX 8M Plus from start to 
 
 ## Next Steps
 
-Now that you have set up your i.MX 8M Plus, you can begin training your Vision model for deployment on this platform.
+Now that you have set up your i.MX 8M Plus, you can try [profiling pre-trained models](profile.md) in this target next.

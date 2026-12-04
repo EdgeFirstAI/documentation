@@ -12,8 +12,29 @@ Central to the EdgeFirst Platforms is the EdgeFirst Perception Middleware, our c
 
 In this Quick Start, you will find instructions for:
 
-1. [Setting up your i.MX 8M Plus](setup.md)
-2. [Profiling a pre-trained model on the i.MX 8M Plus](profile.md)
-3. [Running a pre-trained model on the i.MX 8M Plus](deploy.md)
+1. [Sign Up and Log In to EdgeFirst Studio](studio.md)
+    
+    ```
+    # edgefirst-profiler login
+    ```
+
+2. [Setting up your i.MX 8M Plus](setup.md)
+3. [Profiling a pre-trained model on the i.MX 8M Plus](profile.md)
+
+    ```
+    # edgefirst-profiler
+    ```
+    Select a pre-trained model to profile: `Sample Project -> Coffee Cup Segmentation -> MPKcsp19n-seg-coffeecups -> MPKcsp19n-seg-coffeecups-t-1152_quant-u8-i8_smart.tflite`
+
+4. [Running a pre-trained model on the i.MX 8M Plus](deploy.md)
+
+    ```
+    # pip3 install edgefirst
+    # edgefirst-client login
+    # edgefirst-client download-artifact t-1152 MPKcsp19n-seg-coffeecups-t-1152_quant-u8-i8_smart.tflite
+    # edgefirst live --model MPKcsp19n-seg-coffeecups-t-1152_quant-u8-i8_smart.tflite
+    ```
+
+If you have already created an account in EdgeFirst Studio and started creating your own personal project, feel free to skip to step 2 for setting up your i.MX 8M Plus.
 
 You can also find the full [MLOPs workflow](mlops/index.md) to explore the dataset to deployment lifecycle for the i.MX 8M Plus.

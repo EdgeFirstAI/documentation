@@ -219,9 +219,21 @@ nav:
         - NXP Semiconductors:
           - i.MX 8M Plus EVK:
             - platforms/quickstart/nxp_imx/nxp/imx8mplus/index.md
+            - platforms/quickstart/nxp_imx/nxp/imx8mplus/studio.md
             - platforms/quickstart/nxp_imx/nxp/imx8mplus/setup.md
             - platforms/quickstart/nxp_imx/nxp/imx8mplus/profile.md
             - platforms/quickstart/nxp_imx/nxp/imx8mplus/deploy.md
+            - Full MLOps Workflow:
+              - platforms/quickstart/nxp_imx/nxp/imx8mplus/mlops/index.md
+              - platforms/quickstart/nxp_imx/nxp/imx8mplus/mlops/project.md
+              - platforms/quickstart/nxp_imx/nxp/imx8mplus/mlops/copy_dataset.md
+              - platforms/quickstart/nxp_imx/nxp/imx8mplus/mlops/train.md
+              - Model Conversions:
+                - platforms/quickstart/nxp_imx/nxp/imx8mplus/mlops/conversions/index.md
+                - platforms/quickstart/nxp_imx/nxp/imx8mplus/mlops/conversions/convert_tflite.md
+                - platforms/quickstart/nxp_imx/nxp/imx8mplus/mlops/conversions/convert_kinara.md
+              - platforms/quickstart/nxp_imx/nxp/imx8mplus/mlops/validate.md
+              - platforms/quickstart/nxp_imx/nxp/imx8mplus/mlops/deploy.md
           - FRDM i.MX 8M Plus:
             - platforms/quickstart/nxp_imx/nxp/frdm_imx8mplus/index.md
           - i.MX 95 EVK:

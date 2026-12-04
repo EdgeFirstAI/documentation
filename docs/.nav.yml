@@ -238,15 +238,21 @@ nav:
             - platforms/quickstart/nxp_imx/nxp/frdm_imx8mplus/index.md
           - i.MX 95 EVK:
             - platforms/quickstart/nxp_imx/nxp/imx95/index.md
+            - platforms/quickstart/nxp_imx/nxp/imx95/studio.md
             - platforms/quickstart/nxp_imx/nxp/imx95/setup.md
-            - platforms/quickstart/nxp_imx/nxp/imx95/copy_dataset.md
-            - platforms/quickstart/nxp_imx/nxp/imx95/train.md
-            - Model Conversions:
-              - platforms/quickstart/nxp_imx/nxp/imx95/conversion/index.md
-              - platforms/quickstart/nxp_imx/nxp/imx95/conversion/convert_kinara.md
-              - platforms/quickstart/nxp_imx/nxp/imx95/conversion/convert_neutron.md
-            - platforms/quickstart/nxp_imx/nxp/imx95/validate.md
+            - platforms/quickstart/nxp_imx/nxp/imx95/profile.md
             - platforms/quickstart/nxp_imx/nxp/imx95/deploy.md
+            - Full MLOps Workflow:
+              - platforms/quickstart/nxp_imx/nxp/imx95/mlops/index.md
+              - platforms/quickstart/nxp_imx/nxp/imx95/mlops/project.md
+              - platforms/quickstart/nxp_imx/nxp/imx95/mlops/copy_dataset.md
+              - platforms/quickstart/nxp_imx/nxp/imx95/mlops/train.md
+              - Model Conversions:
+                - platforms/quickstart/nxp_imx/nxp/imx95/mlops/conversions/index.md
+                - platforms/quickstart/nxp_imx/nxp/imx95/mlops/conversions/convert_neutron.md
+                - platforms/quickstart/nxp_imx/nxp/imx95/mlops/conversions/convert_kinara.md
+              - platforms/quickstart/nxp_imx/nxp/imx95/mlops/validate.md
+              - platforms/quickstart/nxp_imx/nxp/imx95/mlops/deploy.md
           - FRDM i.MX 95:
             - platforms/quickstart/nxp_imx/nxp/frdm_imx95/index.md
         - Au-Zone Technologies:

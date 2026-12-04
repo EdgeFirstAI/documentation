@@ -12,9 +12,29 @@ Central to the EdgeFirst Platforms is the EdgeFirst Perception Middleware, our c
 
 In this Quick Start, you will find instructions for:
 
-1. Setting up your i.MX 95 (*coming soon*)
-2. [Copying a Sample Dataset in EdgeFirst Studio for Training](copy_dataset.md)
-3. [Training a Vision Model](train.md)
-4. [Converting a Vision Model for the Neutron NPU](conversion/index.md)
-5. [Validating a Vision Model](validate.md)
-6. [Deploying a Vision Model](deploy.md)
+1. [Sign Up and Log In to EdgeFirst Studio](studio.md)
+
+    ```
+    # edgefirst-profiler login
+    ```
+
+2. [Setting up your i.MX 95](setup.md)
+3. [Profiling a pre-trained model on the i.MX 95](profile.md)
+
+    ```
+    # edgefirst-profiler
+    ```
+    Select a pre-trained model to profile: `Sample Project -> Coffee Cup Segmentation -> MPKcsp19n-seg-coffeecups -> MPKcsp19n-seg-coffeecups-t-1152_quant-u8-i8_smart.imx95.tflite`
+
+4. [Running a pre-trained model on the i.MX 95](deploy.md)
+
+    ```
+    # pip3 install edgefirst
+    # edgefirst-client login
+    # edgefirst-client download-artifact t-1152 MPKcsp19n-seg-coffeecups-t-1152_quant-u8-i8_smart.imx95.tflite
+    # edgefirst live --model MPKcsp19n-seg-coffeecups-t-1152_quant-u8-i8_smart.imx95.tflite
+    ```
+
+If you have already created an account in EdgeFirst Studio and started creating your own personal project, feel free to skip to step 2 for setting up your i.MX 95.
+
+You can also find the full [MLOPs workflow](mlops/index.md) to explore the dataset to deployment lifecycle for the i.MX 95.

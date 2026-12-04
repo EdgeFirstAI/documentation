@@ -1,0 +1,4 @@
+{% include-markdown "discrete/datasets/copy_sample_dataset.md" heading-offset=0 %}
+
+!!! note "Data Capture from i.MX 8M Plus"
+    Direct data capture from the i.MX 8M Plus using MCAP recordings and the EdgeFirst middleware is coming soon. For now, you can use sample datasets to get started with training. Once deployed, you'll be able to record MCAP data from live inference and use it to iteratively improve your model.

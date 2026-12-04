@@ -16,4 +16,4 @@ In this Quick Start, you will find instructions for:
 2. [Profiling a pre-trained model on the i.MX 8M Plus](profile.md)
 3. [Running a pre-trained model on the i.MX 8M Plus](deploy.md)
 
-You can also find the full [MLOPs workflow](mlops.md) to explore the dataset to deployment lifecycle for the i.MX 8M Plus.
+You can also find the full [MLOPs workflow](mlops/index.md) to explore the dataset to deployment lifecycle for the i.MX 8M Plus.

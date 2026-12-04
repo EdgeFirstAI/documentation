@@ -336,6 +336,8 @@ nav:
       - platforms/configuration/radar.md
       - platforms/configuration/fusion.md
       - platforms/configuration/lidar.md
+      - platforms/configuration/performance_scaling.md
+      - platforms/configuration/resize_sdcard_partition.md
     - Hardware:
       - platforms/hardware/hardware.md
       - platforms/hardware/performance_scaling.md

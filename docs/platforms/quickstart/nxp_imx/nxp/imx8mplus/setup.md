@@ -59,7 +59,7 @@ In this page you will find instructions to setup the i.MX 8M Plus from start to 
 
     {{ figure("../assets/imx8mplus_DIP_BOOT_PXL_20220627_151503071.png", "DIP Switches Set to 0011") }}
 
-2. Insert the microSD card into the module
+2. Insert the microSD card into the MicroSD card slot of the board
 
     {{ figure("../assets/imx8mplus-insert-sdcard.jpg", "Insert Micro SD Card") }}
 

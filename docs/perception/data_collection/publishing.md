@@ -4,7 +4,7 @@
 
     For the full MCAP snapshot workflow (`create-snapshot`, `restore-snapshot`), see the [EdgeFirst Client CLI](../../client/cli/index.md#mcap-snapshot-workflow).
 
-Once you have a MCAP created from the [Recording Service](recording.md), you can upload it as a [dataset](../../datasets/index.md) to [EdgeFirst Studio](../../studio/index.md) to [auto-annotate](../../studio/agtg.md) and [train additional models](../../models/index.md) from.  There are three methods to upload the MCAP to EdgeFirst Studio: upload the MCAP directly from the Web UI of the device, download the MCAP from the Raivin and use EdgeFirst Studio to create a snapshot, or use the [EdgeFirst Client](../../client/cli/index.md) on the Raivin device to directly upload the file from the Raivin to the Studio as a snapshot.
+Once you have a MCAP created from the [Recording Service](recording.md), you can upload it as a [dataset](../../datasets/index.md) to [EdgeFirst Studio](../../studio/index.md) to [auto-annotate](../../studio/agtg.md/) and [train additional models](../../models/index.md) from.  There are three methods to upload the MCAP to EdgeFirst Studio: upload the MCAP directly from the Web UI of the device, download the MCAP from the Raivin and use EdgeFirst Studio to create a snapshot, or use the [EdgeFirst Client](../../client/cli/index.md) on the Raivin device to directly upload the file from the Raivin to the Studio as a snapshot.
 
 !!! warning
 

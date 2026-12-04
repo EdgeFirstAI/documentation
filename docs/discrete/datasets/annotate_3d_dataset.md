@@ -1,4 +1,4 @@
-The 3D annotations are formulated from either Radar or LiDAR PCDs whichever is available upon [import from a Raivin Platform](../../platforms/quickstart/raivin/upload.md). You can auto-annotate a dataset with 3D annotations from the [dataset gallery in EdgeFirst Studio](../../studio/datasets/gallery.md).
+The 3D annotations are formulated from either Radar or LiDAR PCDs whichever is available upon [import from a Raivin Platform](../../platforms/quickstart/nxp_imx/auzone/raivin/upload.md). You can auto-annotate a dataset with 3D annotations from the [dataset gallery in EdgeFirst Studio](../../studio/datasets/gallery.md).
 
 This annotation process allows you to annotate any object with 2D and 3D annotations. 2D annotations exists on the frame as 2D bounding boxes and segmentation masks in pixel coordinates. 3D annotations are 3D bounding boxes in meters that describe the physical dimension of the annotated object and visualized in the 3D panel.
 

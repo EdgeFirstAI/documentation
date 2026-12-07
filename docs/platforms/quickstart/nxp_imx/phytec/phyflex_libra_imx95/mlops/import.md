@@ -1,6 +1,6 @@
 # Import Videos and Images into EdgeFirst Studio
 
-Now that you have captured videos or images for your dataset, let's import the files into EdgeFirst Studio. If you haven't already signed up to {{ studio_link("sign up", "signup") }}, please follow the [Getting Started](../../../../../index.md) guide to sign up.
+Now that you have captured videos or images for your dataset, let's import the files into EdgeFirst Studio. If you haven't already signed up to {{ studio_link("sign up", "signup") }}, please follow the [Getting Started](../../../../../../index.md) guide to sign up.
 
 ## Create a Project
 

@@ -12,11 +12,31 @@ Central to the EdgeFirst platform workflow is [EdgeFirst Studio](../../../../../
 
 In this Quick Start, you will find instructions for:
 
-1. [Setting up your phyFLEX-i.MX 95 Libra](setup.md)
-2. [Capturing videos and images with GStreamer](capture.md)
-3. [Importing videos and images into EdgeFirst Studio](import.md)
-4. [Annotating your dataset](annotate.md)
-5. [Training a vision model](train.md)
-6. [Converting the model with the Neutron Converter](convert_neutron.md)
-7. [Validating the model on target](validate.md)
-8. [Deploying the vision model](deploy.md)
+1. [Sign Up and Log In to EdgeFirst Studio](studio.md)
+
+2. [Setting up your phyFLEX-i.MX 95 Libra](setup.md)
+
+    Download the image in [start.edgefirst.ai](https://start.edgefirst.ai/phytec/#imx95-phyflex-libra-rdk-2).
+
+    Install it with partup, which writes the A/B layout the OTA switch needs. Otherwise, compressed images with `.wic.xz` file extensions can be flashed using `xzcat` in a Linux machine. The eMMC device node and the boot switch differ per board.
+
+3. [Profiling a pre-trained model on the phyFLEX-i.MX 95 Libra](profile.md)
+
+    ```
+    # edgefirst-profiler login
+    # edgefirst-profiler
+    ```
+    Select a pre-trained model to profile: `Sample Project -> Nuts and Bolts -> nuts-n-bolts-modelpack-csp19n-4k-wholeframe -> nuts-n-bolts-modelpack-csp19n-4k-wholeframe-t-1433_quant-u8-i8_smart.tflite
+
+4. [Running a pre-trained model on the phyFLEX-i.MX 95 Libra](deploy.md)
+
+    ```
+    # pip3 install edgefirst
+    # edgefirst-client login
+    # edgefirst-client download-artifact t-1433 nuts-n-bolts-modelpack-csp19n-4k-wholeframe-t-1433_quant-u8-i8_smart.tflite
+    # edgefirst live --model nuts-n-bolts-modelpack-csp19n-4k-wholeframe-t-1433_quant-u8-i8_smart.tflite
+    ```
+
+If you have already created an account in EdgeFirst Studio and started creating your own personal project, feel free to skip to step 2 for setting up your i.MX 8M Plus.
+
+You can also find the full [MLOPs workflow](mlops/index.md) to explore the dataset to deployment lifecycle for the i.MX 8M Plus.

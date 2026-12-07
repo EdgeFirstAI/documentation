@@ -32,7 +32,7 @@ The examples shown in this guide are based on PHYTEC's Dataset Collection demo f
 
     You should see a live feed of the camera on the monitor.
 
-    {{ figure("../assets/imx95_livestream.png", "Live Stream View") }}
+    {{ figure("../../assets/imx95_livestream.png", "Live Stream View") }}
 
 ## GStreamer Capture
 
@@ -49,7 +49,7 @@ The examples shown in this guide are based on PHYTEC's Dataset Collection demo f
 
     | Manual Exposure | Auto Exposure |
     |-----------------|---------------|
-    | ![Manual](../assets/manual_exposure.png) | ![Auto](../assets/auto_exposure.png) |
+    | ![Manual](../../assets/manual_exposure.png) | ![Auto](../../assets/auto_exposure.png) |
 
 3. Start the dataset capture using the following GStreamer commands
 

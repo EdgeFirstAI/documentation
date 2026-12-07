@@ -2,6 +2,8 @@ site_name: EdgeFirst Studio Documentation
 site_url: https://doc.edgefirst.ai
 site_description: EdgeFirst Studio Documentation
 site_author: Au-Zone Technologies
+hooks:
+  - scripts/export_ask.py
 theme:
   name: material
   logo: assets/logo.png

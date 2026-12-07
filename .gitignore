@@ -1,5 +1,6 @@
 /venv/
 /site/
+/.ask-export/
 .venv/
 .vscode/
 .idea/

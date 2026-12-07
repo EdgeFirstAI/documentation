@@ -1,0 +1,66 @@
+name: publish-ask
+
+on:
+  push:
+    branches:
+      - DE-3223-ask-studio
+      - test
+    paths:
+      - "docs/**"
+      - "scripts/export_ask.py"
+      - "macros.py"
+      - "mkdocs.yml"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/publish-ask.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: studio-ask-test
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/DE-3223-ask-studio' || github.ref == 'refs/heads/test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ASK_DOCS_EXPORT_DIR: .ask-export
+      ASK_DOCS_ENVIRONMENT: test
+      ASK_DOCS_BASE_URL: https://doc.edgefirst.ai/test/
+      ASK_DOCS_VERSION: ${{ github.sha }}
+      AWS_REGION: us-west-2
+      AWS_DEFAULT_REGION: us-west-2
+      AWS_ROLE_ARN: ${{ vars.ASK_DOCS_AWS_ROLE_ARN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+
+      - name: Check deployment configuration
+        run: test -n "$AWS_ROLE_ARN" || { echo "Set repository variable ASK_DOCS_AWS_ROLE_ARN"; exit 1; }
+
+      - uses: EdgeFirstAI/.github/.github/actions/setup-python-uv@0cbb8f91f0d3e7d15726329f3fa651450bfdbbf0 # v5.1.0
+
+      - name: Build and export processed Studio documentation
+        run: uv run --locked properdocs build --strict
+
+      - name: Verify exported documents and metadata
+        run: |
+          test -n "$(find .ask-export/studio -type f -name '*.md' -print -quit)"
+          test -n "$(find .ask-export/studio -type f -name '*.md.metadata.json' -print -quit)"
+
+      - name: Authenticate to AWS using GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ vars.ASK_DOCS_AWS_ROLE_ARN }}
+          aws-region: us-west-2
+          role-session-name: studio-ask-docs
+          allowed-account-ids: "181209143453"
+
+      - name: Publish documents and metadata to S3
+        run: aws s3 sync .ask-export/ s3://edgefirst-studio-docs/studio-ask/test/ --delete --only-show-errors

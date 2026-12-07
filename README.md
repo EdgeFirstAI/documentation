@@ -59,6 +59,67 @@ Discrete documentations allow a single doc file to appear in multiple locations.
 
 Example: `{% include-markdown "discrete/workflows/web.md" %}`
 
+## Ask Studio Knowledge Base Export
+
+The `publish-ask` GitHub Actions workflow exports Studio documentation from either
+`test` or `DE-3223-ask-studio` to `s3://edgefirst-studio-docs/studio-ask/test/`.
+Run it manually with either branch selected, or push a change to the documented
+source/build files on either branch. Other branches are skipped. Both branches
+publish to the same prefix, so the most recent successful upload replaces it.
+
+The opt-in MkDocs hook in `scripts/export_ask.py` runs after Markdown include and
+macro processing. It exports only built pages under `docs/studio/`, preserving
+their source paths and generating Bedrock companion metadata. Assets and raw
+`docs/discrete/` fragments are not uploaded separately. Text and image captions
+are included, but this export does not analyze screenshot pixels.
+
+Example objects:
+
+```text
+studio-ask/test/studio/home.md
+studio-ask/test/studio/home.md.metadata.json
+```
+
+Metadata contains `product=studio`, `environment=test`, the page title,
+`source_url` derived from MkDocs' actual page URL under
+`https://doc.edgefirst.ai/test/`, and `docs_version` set to the source commit SHA.
+The backend may leave its optional documentation-version filter empty, or use
+that SHA when pinning a specific ingestion. No metadata files are maintained
+manually in the source tree. S3 prefixes are created automatically by uploads.
+
+Configure repository variable `ASK_DOCS_AWS_ROLE_ARN` with an IAM role trusted
+for GitHub OIDC. Its trust policy should limit the subject to
+`repo:EdgeFirstAI/documentation:ref:refs/heads/test` and
+`repo:EdgeFirstAI/documentation:ref:refs/heads/DE-3223-ask-studio`, with audience
+`sts.amazonaws.com`.
+Do not use long-lived AWS access keys. The workflow checks account 181209143453.
+
+The role requires `s3:ListBucket` on `arn:aws:s3:::edgefirst-studio-docs`, restricted
+to prefix `studio-ask/test/*`, and `s3:PutObject` / `s3:DeleteObject` on
+`arn:aws:s3:::edgefirst-studio-docs/studio-ask/test/*`. Add applicable KMS permissions
+if bucket encryption requires a customer-managed key. The separate Bedrock
+Knowledge Base role needs read access to this prefix.
+
+The S3 sync removes obsolete objects ONLY inside `studio-ask/test/`; reserve this
+prefix exclusively for this export. It does not touch other bucket prefixes.
+After upload, sync the Bedrock data source configured to read this prefix. This
+workflow does not start Bedrock ingestion because no Knowledge Base/data-source
+IDs have been configured. The existing GitHub Pages publication workflow remains
+unchanged; ensure the matching `test` site publication succeeds as well.
+
+Local export (use a new or empty output directory):
+
+```sh
+ASK_DOCS_EXPORT_DIR=.ask-export \
+ASK_DOCS_ENVIRONMENT=test \
+ASK_DOCS_BASE_URL=https://doc.edgefirst.ai/test/ \
+ASK_DOCS_VERSION=$(git rev-parse HEAD) \
+uv run --locked properdocs build --strict
+```
+
+Without `ASK_DOCS_EXPORT_DIR`, the hook does nothing and ordinary builds retain
+their existing behavior.
+
 # Conventions
 
 Follow these conventions when working on the documentation.

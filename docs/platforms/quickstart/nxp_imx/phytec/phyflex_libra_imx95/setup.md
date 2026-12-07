@@ -43,4 +43,4 @@ Please use the following images when the various ports are referenced throughout
 
 ## Next Steps
 
-Now that you have set up your phyFLEX-i.MX 95 Libra, you can use the board to start [capturing videos and images](capture.md) for your dataset.
+Now that you have set up your phyFLEX-i.MX 95 Libra, you can use the board to start [capturing videos and images](mlops/capture.md) for your dataset.

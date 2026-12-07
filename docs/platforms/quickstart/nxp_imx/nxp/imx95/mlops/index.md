@@ -116,4 +116,4 @@ Once validated, deploy your model to run live inference on the i.MX 95:
 - Explore [EdgeFirst Studio documentation](../../../../../../studio/index.md) for advanced training options
 - Read the [Perception Developer Guide](../../../../../../perception/dev/index.md) for custom inference code
 - Review [Profiler documentation](../../../../../../profiler/index.md) for performance tuning
-- Consult [i.MX 95 Neutron NPU Guide](../../../../../../configuration/neutron_npu_optimization.md) for advanced optimization
+- Consult [i.MX 95 Neutron NPU Guide](../../../../../../models/conversion/neutron.md) for advanced optimization

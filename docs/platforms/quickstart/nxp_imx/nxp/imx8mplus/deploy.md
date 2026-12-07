@@ -1,5 +1,10 @@
 # Deploy Pre-Trained Model on the i.MX 8M Plus
 
+!!! note "Work in Progress"
+    The instructions on this page may not yet be fully supported. If you encounter any issues, please reach out to us at [support@edgefirst.ai](mailto:support@edgefirst.ai).
+
+    Alternatively, you can find examples for deploying your model in your browser in [EdgeFirst Studio](../../../../../models/deployment/studio.md).
+
 Once you have profiled and validated your model on the i.MX 8M Plus, you can deploy it to run inference live with the EdgeFirst Live application. This guide walks you through downloading your model from EdgeFirst Studio and running it on the target device.
 
 ## Prerequisites
@@ -50,7 +55,7 @@ Successfully logged into EdgeFirst Studio as username
 Token for https://edgefirst.studio expires at 2026-12-11 20:12:06 UTC
 ```
 
-Download your model artifact (replace with your session ID and model filename):
+Download your model artifact (replace with your [session ID and model filename](../../../../../studio/models.md#training-sessions)):
 
 ```bash
 root@imx8mpevk:~# edgefirst-client download-artifact t-1152 MPKcsp19n-seg-coffeecups-t-1152_quant-u8-i8_smart.tflite

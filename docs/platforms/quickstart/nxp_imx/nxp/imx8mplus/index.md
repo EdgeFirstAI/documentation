@@ -13,15 +13,19 @@ Central to the EdgeFirst Platforms is the EdgeFirst Perception Middleware, our c
 In this Quick Start, you will find instructions for:
 
 1. [Sign Up and Log In to EdgeFirst Studio](studio.md)
-    
-    ```
-    # edgefirst-profiler login
-    ```
 
 2. [Setting up your i.MX 8M Plus](setup.md)
+
+    Download the image in [start.edgefirst.ai](https://start.edgefirst.ai/nxp/#imx8mpevk).
+
+    Decompress it with zstd and write it to an SD card or the eMMC with [bmaptool](https://docs.yoctoproject.org/dev-manual/bmaptool.html), [dd](https://manpages.ubuntu.com/manpages/resolute/man1/dd.1.html) or [BalenaEtcher](https://etcher.io/).
+
+    The device node and the boot switch differ per board.
+
 3. [Profiling a pre-trained model on the i.MX 8M Plus](profile.md)
 
     ```
+    # edgefirst-profiler login
     # edgefirst-profiler
     ```
     Select a pre-trained model to profile: `Sample Project -> Coffee Cup Segmentation -> MPKcsp19n-seg-coffeecups -> MPKcsp19n-seg-coffeecups-t-1152_quant-u8-i8_smart.tflite`

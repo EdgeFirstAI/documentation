@@ -63,8 +63,8 @@ Example: `{% include-markdown "discrete/workflows/web.md" %}`
 
 The `publish-ask` GitHub Actions workflow exports Studio documentation from either
 `test` or `DE-3223-ask-studio` to `s3://edgefirst-studio-docs/studio-ask/test/`.
-Run it manually with either branch selected, or push a change to the documented
-source/build files on either branch. Other branches are skipped. Both branches
+Run it manually from Actions with either branch selected. Pushes do not trigger
+this workflow. Other branches are skipped. Both branches
 publish to the same prefix, so the most recent successful upload replaces it.
 
 The opt-in MkDocs hook in `scripts/export_ask.py` runs after Markdown include and

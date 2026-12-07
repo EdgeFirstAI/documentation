@@ -1,18 +1,6 @@
 name: publish-ask
 
 on:
-  push:
-    branches:
-      - DE-3223-ask-studio
-      - test
-    paths:
-      - "docs/**"
-      - "scripts/export_ask.py"
-      - "macros.py"
-      - "mkdocs.yml"
-      - "pyproject.toml"
-      - "uv.lock"
-      - ".github/workflows/publish-ask.yml"
   workflow_dispatch:
 
 permissions:

@@ -24,6 +24,37 @@ The module runs a Linux operating system built with Yocto or Buildroot using [Ez
 
 Central to the EdgeFirst Platforms is the EdgeFirst Perception Middleware, our collection of applications and libraries used to implement the perception stack. The details of the low-level libraries are covered in the [EdgeFirst Perception Developer Guide](../../../../../perception/index.md).
 
+In this Quick Start, you will find instructions for:
+
+1. [Sign Up and Log In to EdgeFirst Studio](studio.md)
+
+2. [Setting up your Nitrogen8M Plus SMARC](setup.md)
+
+    Download the image in [start.edgefirst.ai](https://start.edgefirst.ai/ezurio/#imx8mp-nitrogen-smarc-4g).
+
+    Write the image to the SD Card using a Linux PC and the mksdcard.sh script.
+
+    The device node and the boot switch differ per board.
+
+3. [Profiling a pre-trained model on the Nitrogen8M Plus SMARC](profile.md)
+
+    ```
+    # edgefirst-profiler login
+    # edgefirst-profiler
+    ```
+    Select a pre-trained model to profile: `Sample Project -> Coffee Cup Segmentation -> MPKcsp19n-seg-coffeecups -> MPKcsp19n-seg-coffeecups-t-1152_quant-u8-i8_smart.tflite`
+
+4. [Running a pre-trained model on the Nitrogen8M Plus SMARC](deploy.md)
+
+    ```
+    # pip3 install edgefirst
+    # edgefirst-client login
+    # edgefirst-client download-artifact t-1152 MPKcsp19n-seg-coffeecups-t-1152_quant-u8-i8_smart.tflite
+    # edgefirst live --model MPKcsp19n-seg-coffeecups-t-1152_quant-u8-i8_smart.tflite
+    ```
+
+If you have already created an account in EdgeFirst Studio and started creating your own personal project, feel free to skip to step 2 for setting up your Nitrogen8M Plus SMARC.
+
 ## Resources
 
 - [Nitrogen8M Plus SMARC product page](https://www.ezurio.com/system-on-module/nxp-imx8/nitrogen8m-plus-smarc)

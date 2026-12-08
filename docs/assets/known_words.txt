@@ -59,7 +59,9 @@ bootmode
 boxplot
 braille
 buf
+buildroot
 bytetrack
+callouts
 cameraadaptor
 cameraframe
 camerainfo
@@ -202,6 +204,7 @@ europlug
 evk
 extremum
 extrinsics
+ezurio
 fargate
 fd
 fds
@@ -384,6 +387,7 @@ misclassification
 misclassifications
 misidentify
 mjpeg
+mksdcard
 mlan0
 mlops
 mm
@@ -480,13 +484,13 @@ pcd
 peer
 peers
 per-class
+perfetto
 per-frame
 per-instance
 per-key
 per-plane
 per-scale
 per-tensor
-perfetto
 pftrace
 phc
 phytec
@@ -579,6 +583,8 @@ rgba
 roadmap
 robosense
 roi
+rootfs
+rootfs_data
 ros
 round-trip
 roundtrip
@@ -598,10 +604,13 @@ schemas
 scouting
 scp
 seg
+selfie
 seqa
 serde
-selfie
+sfdisk
 sftp
+sg
+sh
 shaders
 signaled
 silu
@@ -614,6 +623,7 @@ sodimm
 softmax
 solarization
 solarizations
+sona
 sram
 src
 ss
@@ -664,8 +674,8 @@ tensorstamped
 textfield
 tezi
 tf
-tf_static
 tflite
+tf_static
 th
 thresholded
 timebase
@@ -676,6 +686,7 @@ tokio
 toml
 toolchain
 toolchains
+tooltip
 toradex
 torchvision
 torizon
@@ -705,7 +716,6 @@ uint32
 uint64
 uint8
 ultralytics
-un-parked
 unattributable
 unbinned
 unboxing
@@ -723,13 +733,16 @@ unlabeled
 unmanaged
 unnest
 unoffset
+un-parked
 unparseable
 unprivileged
 unquantized
+unreviewed
+unselect
 unsplit
 unstamped
-untracked
 unsynchronized
+untracked
 untrusted
 uplink
 upsample
@@ -771,6 +784,7 @@ websrv
 webui
 wh
 wi
+wic
 wireguard
 wpa
 wwan0
@@ -795,10 +809,7 @@ zenoh
 zenohd
 zipfile
 zoomable
+zst
 zstd
 zx
 zy
-tooltip
-unreviewed
-unselect
-callouts

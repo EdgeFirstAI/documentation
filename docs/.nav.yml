@@ -313,8 +313,16 @@ nav:
         - Ezurio:
           - Nitrogen8M Plus SMARC:
             - platforms/quickstart/nxp_imx/ezurio/nitrogen8mplus_smarc/index.md
+            - platforms/quickstart/nxp_imx/ezurio/nitrogen8mplus_smarc/studio.md
+            - platforms/quickstart/nxp_imx/ezurio/nitrogen8mplus_smarc/setup.md
+            - platforms/quickstart/nxp_imx/ezurio/nitrogen8mplus_smarc/profile.md
+            - platforms/quickstart/nxp_imx/ezurio/nitrogen8mplus_smarc/deploy.md
           - Nitrogen95 SMARC:
             - platforms/quickstart/nxp_imx/ezurio/nitrogen95_smarc/index.md
+            - platforms/quickstart/nxp_imx/ezurio/nitrogen95_smarc/studio.md
+            - platforms/quickstart/nxp_imx/ezurio/nitrogen95_smarc/setup.md
+            - platforms/quickstart/nxp_imx/ezurio/nitrogen95_smarc/profile.md
+            - platforms/quickstart/nxp_imx/ezurio/nitrogen95_smarc/deploy.md
         - Toradex:
           - Verdin iMX8M Plus:
             - platforms/quickstart/nxp_imx/toradex/verdin_imx8mplus/index.md

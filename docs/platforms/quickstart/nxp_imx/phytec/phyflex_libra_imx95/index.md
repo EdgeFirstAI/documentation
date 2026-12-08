@@ -37,6 +37,6 @@ In this Quick Start, you will find instructions for:
     # edgefirst live --model nuts-n-bolts-modelpack-csp19n-4k-wholeframe-t-1433_quant-u8-i8_smart.tflite
     ```
 
-If you have already created an account in EdgeFirst Studio and started creating your own personal project, feel free to skip to step 2 for setting up your i.MX 8M Plus.
+If you have already created an account in EdgeFirst Studio and started creating your own personal project, feel free to skip to step 2 for setting up your phyFLEX-i.MX 95 Libra.
 
-You can also find the full [MLOPs workflow](mlops/index.md) to explore the dataset to deployment lifecycle for the i.MX 8M Plus.
+You can also find the full [MLOPs workflow](mlops/index.md) to explore the dataset to deployment lifecycle for the phyFLEX-i.MX 95 Libra.

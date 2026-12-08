@@ -45,7 +45,7 @@ Token for https://edgefirst.studio expires at 2026-12-11 20:12:06 UTC
 Download your model artifact (replace with your [session ID and model filename](../../../../../studio/models.md#training-sessions)):
 
 ```bash
-# edgefirst-client download-artifact t-1433 nuts-n-bolts-modelpack-csp19n-4k-wholeframe-t-1433_quant-u8-i8_smart.tflite
+# edgefirst-client download-artifact t-1433 nuts-n-bolts-modelpack-csp19n-4k-wholeframe-t-1433_quant-u8-i8_smart.imx95.tflite
 ```
 
 ## Run Live Camera Mode
@@ -53,7 +53,7 @@ Download your model artifact (replace with your [session ID and model filename](
 Launch the EdgeFirst Live application with your model:
 
 ```bash
-edgefirst live --model nuts-n-bolts-modelpack-csp19n-4k-wholeframe-t-1433_quant-u8-i8_smart.tflite
+edgefirst live --model nuts-n-bolts-modelpack-csp19n-4k-wholeframe-t-1433_quant-u8-i8_smart.imx95.tflite
 ```
 
 The application will start streaming inference results from the i.MX 95 camera. Access the live view by opening your browser to `https://<device-ip>` (replace `<device-ip>` with your i.MX 95 IP address).

@@ -10,7 +10,7 @@ Please use the following images when the various ports are referenced throughout
 
 ## Flash a microSD card with the phytec-vision-image
 
-1. Using a Linux machine, fetch the BSP from [PHYTEC's download page](https://download.phytec.de/Software/Linux/BSP-Yocto-i.MX95/BSP-Yocto-NXP-i.MX95-ALPHA2/images/ampliphy-vendor/imx95-phyflex-libra-rdk-2/)
+1. Using a Linux machine, fetch the BSP from [start.edgefirst.ai](https://start.edgefirst.ai/phytec/#imx95-phyflex-libra-rdk-2) and install it with [partup](https://partup.readthedocs.io/en/latest/index.html). Otherwise you can also fetch a BSP from [PHYTEC's download page](https://download.phytec.de/Software/Linux/BSP-Yocto-i.MX95/BSP-Yocto-NXP-i.MX95-ALPHA2/images/ampliphy-vendor/imx95-phyflex-libra-rdk-2/)
 
     ```shell
     wget https://download.phytec.de/Software/Linux/BSP-Yocto-i.MX95/BSP-Yocto-NXP-i.MX95-ALPHA2/images/ampliphy-vendor/imx95-phyflex-libra-rdk-2/phytec-vision-image-imx95-phyflex-libra-rdk-2.rootfs.wic.xz
@@ -32,7 +32,7 @@ Please use the following images when the various ports are referenced throughout
 
 1. To boot from the SD card set the bootmode switches (S1) to the following position
 
-    {{ figure("../assets/sdcard_switches.png", "SD Boot Mode") }}
+    {{ figure("../assets/imx95_libra_sdcard_switches.png", "SD Boot Mode") }}
 
 2. Use X14 (Debug) USB-C port to connect your host PC to the board via Serial using the baudrate 115200
 

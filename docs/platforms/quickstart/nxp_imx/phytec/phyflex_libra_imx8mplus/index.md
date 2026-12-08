@@ -25,6 +25,37 @@ The module runs a Linux operating system based on PHYTEC's [phyBSP](https://www.
 
 Central to the EdgeFirst Platforms is the EdgeFirst Perception Middleware, our collection of applications and libraries used to implement the perception stack. The details of the low-level libraries are covered in the [EdgeFirst Perception Developer Guide](../../../../../perception/index.md).
 
+In this Quick Start, you will find instructions for:
+
+1. [Sign Up and Log In to EdgeFirst Studio](studio.md)
+
+2. [Setting up your phyFLEX-i.MX 8M Plus Libra](setup.md)
+
+    Download the image in [start.edgefirst.ai](https://start.edgefirst.ai/phytec/#imx95-phyflex-libra-rdk-2).
+
+    Install it with partup, which writes the A/B layout the OTA switch needs. Otherwise, compressed images with `.wic.xz` file extensions can be flashed using `xzcat` in a Linux machine. The eMMC device node and the boot switch differ per board.
+
+3. [Profiling a pre-trained model on the phyFLEX-i.MX 8M Plus Libra](profile.md)
+
+    ```
+    # edgefirst-profiler login
+    # edgefirst-profiler
+    ```
+    Select a pre-trained model to profile: `Sample Project -> Nuts and Bolts -> nuts-n-bolts-modelpack-csp19n-4k-wholeframe -> nuts-n-bolts-modelpack-csp19n-4k-wholeframe-t-1433_quant-u8-i8_smart.tflite
+
+4. [Running a pre-trained model on the phyFLEX-i.MX 8M Plus Libra](deploy.md)
+
+    ```
+    # pip3 install edgefirst
+    # edgefirst-client login
+    # edgefirst-client download-artifact t-1433 nuts-n-bolts-modelpack-csp19n-4k-wholeframe-t-1433_quant-u8-i8_smart.tflite
+    # edgefirst live --model nuts-n-bolts-modelpack-csp19n-4k-wholeframe-t-1433_quant-u8-i8_smart.tflite
+    ```
+
+If you have already created an account in EdgeFirst Studio and started creating your own personal project, feel free to skip to step 2 for setting up your phyFLEX-i.MX 8M Plus Libra.
+
+You can also find the full [MLOPs workflow](mlops/index.md) to explore the dataset to deployment lifecycle for the phyFLEX-i.MX 8M Plus Libra.
+
 ## Resources
 
 - [phyFLEX-i.MX 8M Plus FPSC product page](https://www.phytec.eu/en/produkte/system-on-modules/phyflex-imx-8m-plus-fpsc/)

@@ -43,7 +43,7 @@ If you are not already signed in, the **F2 Studio** screen shows the login form.
 
 ### 4. Select a model to profile
 
-Navigate to select: Sample Project -> Nuts and Bolts -> nuts-n-bolts-modelpack-csp19n-4k-wholeframe -> nuts-n-bolts-modelpack-csp19n-4k-wholeframe-t-1433_quant-u8-i8_smart.tflite
+Navigate to select: Sample Project -> Nuts and Bolts -> nuts-n-bolts-modelpack-csp19n-4k-wholeframe -> nuts-n-bolts-modelpack-csp19n-4k-wholeframe-t-1433_quant-u8-i8_smart.imx95.tflite
 
 {{ figure("/profiler/assets/tui-sample-project.png", "TUI - Sample Project") }}
 

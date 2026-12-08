@@ -287,6 +287,10 @@ nav:
         - PHYTEC:
           - phyFLEX Libra i.MX 8M Plus:
             - platforms/quickstart/nxp_imx/phytec/phyflex_libra_imx8mplus/index.md
+            - platforms/quickstart/nxp_imx/phytec/phyflex_libra_imx8mplus/studio.md
+            - platforms/quickstart/nxp_imx/phytec/phyflex_libra_imx8mplus/setup.md
+            - platforms/quickstart/nxp_imx/phytec/phyflex_libra_imx8mplus/profile.md
+            - platforms/quickstart/nxp_imx/phytec/phyflex_libra_imx8mplus/deploy.md
           - phyFLEX Libra i.MX 95:
             - platforms/quickstart/nxp_imx/phytec/phyflex_libra_imx95/index.md
             - platforms/quickstart/nxp_imx/phytec/phyflex_libra_imx95/studio.md

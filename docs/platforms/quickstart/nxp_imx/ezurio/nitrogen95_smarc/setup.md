@@ -27,34 +27,34 @@ which mkfs.vfat
 
 3. Identify your SD card device using:
 
-```bash
-lsblk  # Find the SD card attached via USB
-```
+    ```bash
+    lsblk  # Find the SD card attached via USB
+    ```
 
 4. Run the script with your SD card device (replace `/dev/sdX` with your actual device):
 
-```bash
-sudo ./mksdcard.sh /dev/sdX
-```
+    ```bash
+    sudo ./mksdcard.sh /dev/sdX
+    ```
 
-Expected output:
+    Expected output:
 
-```
-[Creating SD card image...]
-[Partitioning /dev/sdX...]
-Partition #1 contains a vfat signature.
-Partition #3 contains a ext4 signature.
-Partition #5 contains a squashfs signature.
-Partition #6 contains a ext4 signature.
-[Adding SWU file to rootfs_data partition...]
-[Creating "boot" partition...]
-[Creating "swap" partition...]
-[Creating "perm" partition...]
-[Creating "rootfs_a" partition...]
-[Creating "rootfs_data_a" partition...]
-[Waiting for writes to complete ...]
-[Done]
-```
+    ```
+    [Creating SD card image...]
+    [Partitioning /dev/sdX...]
+    Partition #1 contains a vfat signature.
+    Partition #3 contains a ext4 signature.
+    Partition #5 contains a squashfs signature.
+    Partition #6 contains a ext4 signature.
+    [Adding SWU file to rootfs_data partition...]
+    [Creating "boot" partition...]
+    [Creating "swap" partition...]
+    [Creating "perm" partition...]
+    [Creating "rootfs_a" partition...]
+    [Creating "rootfs_data_a" partition...]
+    [Waiting for writes to complete ...]
+    [Done]
+    ```
 
 ### Board Configuration
 
@@ -70,13 +70,13 @@ Partition #6 contains a ext4 signature.
 
 6. Once the SOM boots into Linux (login: `root`, password: `summit`), navigate to the update directory and run the firmware update:
 
-```bash
-cd ../rw
-fw_update -v -m complete image-summitsom-weston-imx95-nitrogen-smarc-*.swu
-```
+    ```bash
+    cd ../rw
+    fw_update -v -m complete image-summitsom-weston-imx95-nitrogen-smarc-*.swu
+    ```
 
-!!! note
-    Ensure the firmware image file matches your i.MX 95 variant.
+    !!! note
+        Ensure the firmware image file matches your i.MX 95 variant.
 
 7. After the update completes:
    - Remove power from the carrier board

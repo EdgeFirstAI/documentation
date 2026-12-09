@@ -1,6 +1,6 @@
 # Profile Pre-Trained Model on the Jetson Orin
 
-Profiling measures your model's real-world performance on the Jetson Orin hardware: end-to-end latency, per-stage breakdown, power consumption, and thermal behavior. The [EdgeFirst Profiler](../../../../../profiler/index.md) runs your model against a dataset, scores the predictions for accuracy, and publishes the results to EdgeFirst Studio.
+Profiling measures your model's real-world performance on the Jetson Orin hardware: end-to-end latency, per-stage breakdown, power consumption, and thermal behavior. The [EdgeFirst Profiler](../../../../profiler/index.md) runs your model against a dataset, scores the predictions for accuracy, and publishes the results to EdgeFirst Studio.
 
 ## Prerequisites
 
@@ -23,7 +23,7 @@ If not, install it:
 pip install edgefirst-profiler
 ```
 
-For platform-specific installation paths (containers, native binaries, vendor delegates), see the [installation guide](../../../../../profiler/installation/index.md).
+For platform-specific installation paths (containers, native binaries, vendor delegates), see the [installation guide](../../../../profiler/installation/index.md).
 
 ### 2. Launch the profiler terminal UI
 
@@ -65,7 +65,7 @@ Select "Validate" on the selected model to start profiling and press "Enter" for
 
 {{ figure("/profiler/assets/tui-launch-validate.png", "F2 Studio — confirming Validate against a model artifact") }}
 
-For more information, see the [Profiler Quick Start](../../../../../profiler/quickstart.md).
+For more information, see the [Profiler Quick Start](../../../../profiler/quickstart.md).
 
 ### 6. Monitor the profiling dashboard
 
@@ -82,6 +82,6 @@ The complete run will provide the validation metrics of the model.
 ## Next steps
 
 - **Deploy the model**: Once you have profiled and validated your model, [deploy it on the Jetson Orin](deploy.md) to run inference in production
-- **Tune performance**: See [Pipelining](../../../../../profiler/concepts/pipelining.md) to customize stage concurrency and [Tiled Inference](../../../../../profiler/concepts/sahi.md) for large images
-- **Full profiler guide**: [Profiler Quick Start](../../../../../profiler/quickstart.md) covers all profiler features, including cloud dispatch and headless CLI workflows
+- **Tune performance**: See [Pipelining](../../../../profiler/concepts/pipelining.md) to customize stage concurrency and [Tiled Inference](../../../../profiler/concepts/sahi.md) for large images
+- **Full profiler guide**: [Profiler Quick Start](../../../../profiler/quickstart.md) covers all profiler features, including cloud dispatch and headless CLI workflows
     

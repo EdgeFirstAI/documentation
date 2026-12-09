@@ -73,9 +73,9 @@
 
     Select the platform provided by NVIDIA.
 
-    **[Jetson Orin Nano](quickstart/nvidia_jetson/jetson_orin_nano/index.md)** | **[Jetson AGX Xavier](quickstart/nvidia_jetson/jetson_agx_xavier/index.md)** 
-    :-----------------------------:|:----------------------------: 
-    [![orin](quickstart/nvidia_jetson/assets/jetsonorin.png)](quickstart/nvidia_jetson/jetson_orin_nano/index.md) | [![xavier](quickstart/nvidia_jetson/assets/jetson_agx_xavier.png)](quickstart/nvidia_jetson/jetson_agx_xavier/index.md)
+    **[Jetson Orin Nano](quickstart/nvidia_jetson/jetson_orin_nano/index.md)**
+
+    [![orin](quickstart/nvidia_jetson/assets/jetsonorin.png)](quickstart/nvidia_jetson/jetson_orin_nano/index.md)
 
 === "Raspberry Pi"
 

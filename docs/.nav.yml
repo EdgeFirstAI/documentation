@@ -333,18 +333,22 @@ nav:
       - NVIDIA Jetson:
         - Jetson Orin Nano:
           - platforms/quickstart/nvidia_jetson/jetson_orin_nano/index.md
+          - platforms/quickstart/nvidia_jetson/jetson_orin_nano/studio.md
           - platforms/quickstart/nvidia_jetson/jetson_orin_nano/setup.md
-          - platforms/quickstart/nvidia_jetson/jetson_orin_nano/copy_dataset.md
-          - platforms/quickstart/nvidia_jetson/jetson_orin_nano/train.md
-          - platforms/quickstart/nvidia_jetson/jetson_orin_nano/convert_tensorrt.md
-          - platforms/quickstart/nvidia_jetson/jetson_orin_nano/validate.md
+          - platforms/quickstart/nvidia_jetson/jetson_orin_nano/profile.md
           - platforms/quickstart/nvidia_jetson/jetson_orin_nano/deploy.md
+          - Full MLOps Workflow:
+            - platforms/quickstart/nvidia_jetson/jetson_orin_nano/mlops/index.md
+            - platforms/quickstart/nvidia_jetson/jetson_orin_nano/mlops/project.md
+            - platforms/quickstart/nvidia_jetson/jetson_orin_nano/mlops/copy_dataset.md
+            - platforms/quickstart/nvidia_jetson/jetson_orin_nano/mlops/train.md
+            - platforms/quickstart/nvidia_jetson/jetson_orin_nano/mlops/convert_tensorrt.md
+            - platforms/quickstart/nvidia_jetson/jetson_orin_nano/mlops/validate.md
+            - platforms/quickstart/nvidia_jetson/jetson_orin_nano/mlops/deploy.md
           - Configuration:
             - platforms/quickstart/nvidia_jetson/jetson_orin_nano/configuration/power_modes.md
             - platforms/quickstart/nvidia_jetson/jetson_orin_nano/configuration/static_ip.md
             - platforms/quickstart/nvidia_jetson/jetson_orin_nano/configuration/wifi_ap.md
-        - Jetson AGX Xavier:
-          - platforms/quickstart/nvidia_jetson/jetson_agx_xavier/index.md
       - Raspberry Pi:
         - Raspberry Pi 5:
           - platforms/quickstart/raspberrypi/raspberrypi5/index.md

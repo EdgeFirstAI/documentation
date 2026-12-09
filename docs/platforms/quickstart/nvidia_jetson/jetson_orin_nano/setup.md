@@ -75,7 +75,7 @@ sudo jetson_clocks
 
 ## Setup Python
 
-To run the examples for the [model validation](validate.md) and [model deployments](deploy.md) in this Quick Start, certain python dependencies are required.
+To run the examples for the [model validation](mlops/validate.md) and [model deployments](deploy.md) in this Quick Start, certain python dependencies are required.
 
 ### Install Python's pip and Virtual Environment
 
@@ -116,4 +116,4 @@ These instructions installs PyCuda and ONNXRuntime which does not come pre-insta
 
 ## Next Steps
 
-Now that you have set up your Jetson Orin, you can begin training your Vision model for deployment on this platform. First, [copy one of our ready-to-use datasets](copy_dataset.md) to use for training.
+Now that you have set up your Jetson Orin, you can try [profiling pre-trained models](profile.md) in this target next.

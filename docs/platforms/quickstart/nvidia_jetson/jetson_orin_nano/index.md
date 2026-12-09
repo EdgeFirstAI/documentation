@@ -10,9 +10,28 @@ The Jetson Orin Nano runs a Linux-based environment built around NVIDIA JetPack,
 
 In this Quick Start, you will find instructions for:
 
-1. [Setting up your Jetson Orin](setup.md)
-2. [Copying a Sample Dataset in EdgeFirst Studio for Training](copy_dataset.md)
-3. [Training Vision Model](train.md)
-4. [Converting ONNX to TensorRT](convert_tensorrt.md)
-5. [Validating the Vision Model](validate.md)
-6. [Deploying the Vision Model](deploy.md)
+1. [Sign Up and Log In to EdgeFirst Studio](studio.md)
+2. [Setting up your Jetson Orin](setup.md)
+
+    Download [Jetpack v6.2.1](https://developer.nvidia.com/downloads/embedded/L4T/r36_Release_v4.4/jp62-r1-orin-nano-sd-card-image.zip) and write the image to an SD card using [BalenaEtcher](https://etcher.io/).
+
+3. [Profiling a pre-trained model on the Jetson Orin](profile.md)
+
+    ```
+    # edgefirst-profiler login
+    # edgefirst-profiler
+    ```
+    Select a pre-trained model to profile: `Sample Project -> Coffee Cup Segmentation -> MPKcsp19n-seg-coffeecups -> MPKcsp19n-seg-coffeecups-t-1152.fp16.engine`    
+
+4. [Running a pre-trained model on the Jetson Orin](deploy.md)
+
+    ```
+    # pip3 install edgefirst
+    # edgefirst-client login
+    # edgefirst-client download-artifact t-1152 MPKcsp19n-seg-coffeecups-t-1152.fp16.engine
+    # edgefirst live --model MPKcsp19n-seg-coffeecups-t-1152.fp16.engine
+    ```
+
+If you have already created an account in EdgeFirst Studio and started creating your own personal project, feel free to skip to step 2 for setting up your Jetson Orin.
+
+You can also find the full [MLOPs workflow](mlops/index.md) to explore the dataset to deployment lifecycle for the Jetson Orin.

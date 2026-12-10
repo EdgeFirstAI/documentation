@@ -352,15 +352,20 @@ nav:
       - Raspberry Pi:
         - Raspberry Pi 5:
           - platforms/quickstart/raspberrypi/raspberrypi5/index.md
+          - platforms/quickstart/raspberrypi/raspberrypi5/studio.md
           - platforms/quickstart/raspberrypi/raspberrypi5/setup.md
-          - platforms/quickstart/raspberrypi/raspberrypi5/copy_dataset.md
-          - platforms/quickstart/raspberrypi/raspberrypi5/train.md
-          - Model Conversions:
-            - platforms/quickstart/raspberrypi/raspberrypi5/conversion/index.md
-            - platforms/quickstart/raspberrypi/raspberrypi5/conversion/convert_hailo.md
-            - platforms/quickstart/raspberrypi/raspberrypi5/conversion/convert_tflite.md
-          - platforms/quickstart/raspberrypi/raspberrypi5/validate.md
+          - platforms/quickstart/raspberrypi/raspberrypi5/profile.md
           - platforms/quickstart/raspberrypi/raspberrypi5/deploy.md
+          - Full MLOps Workflow:
+            - platforms/quickstart/raspberrypi/raspberrypi5/mlops/index.md
+            - platforms/quickstart/raspberrypi/raspberrypi5/mlops/copy_dataset.md
+            - platforms/quickstart/raspberrypi/raspberrypi5/mlops/train.md
+            - Model Conversions:
+              - platforms/quickstart/raspberrypi/raspberrypi5/mlops/conversion/index.md
+              - platforms/quickstart/raspberrypi/raspberrypi5/mlops/conversion/convert_hailo.md
+              - platforms/quickstart/raspberrypi/raspberrypi5/mlops/conversion/convert_tflite.md
+            - platforms/quickstart/raspberrypi/raspberrypi5/mlops/validate.md
+            - platforms/quickstart/raspberrypi/raspberrypi5/mlops/deploy.md
       # - Qualcomm Dragonwing:
       # - x86_64:
       #   - Ubuntu:

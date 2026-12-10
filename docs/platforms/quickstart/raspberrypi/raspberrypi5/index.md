@@ -12,9 +12,27 @@ Central to the EdgeFirst Platforms is the EdgeFirst Perception Middleware, our c
 
 In this Quick Start, you will find instructions for:
 
-1. Setting up your Raspberry Pi 5 (*coming soon*)
-2. [Copying a Sample Dataset in EdgeFirst Studio for Training](copy_dataset.md)
-3. [Training a Vision Model](train.md)
-4. [Converting a Vision Model for Raspberry Pi](conversion/index.md)
-5. [Validating a Vision Model](validate.md)
-6. [Deploying a Vision Model](deploy.md)
+1. [Sign Up and Log In to EdgeFirst Studio](studio.md)
+
+2. [Setting up your Raspberry Pi 5 with a Hailo accelerator](setup.md)
+
+3.  [Profiling a pre-trained model on the Raspberry Pi 5](profile.md)
+
+    ```
+    # edgefirst-profiler login
+    # edgefirst-profiler
+    ```
+    Select a pre-trained model to profile: `Sample Project -> Coffee Cup Segmentation -> MPKcsp19n-seg-coffeecups -> MPKcsp19n-seg-coffeecups-t-1152.fp32-fast.hailo8l.hef`
+
+4. [Running a pre-trained model on the Raspberry Pi 5](deploy.md)
+
+    ```
+    # pip3 install edgefirst
+    # edgefirst-client login
+    # edgefirst-client download-artifact t-1152 MPKcsp19n-seg-coffeecups-t-1152.fp32-fast.hailo8l.hef
+    # edgefirst live --model MPKcsp19n-seg-coffeecups-t-1152.fp32-fast.hailo8l.hef
+    ```
+
+If you have already created an account in EdgeFirst Studio and started creating your own personal project, feel free to skip to step 2 for setting up your Raspberry Pi 5.
+
+You can also find the full [MLOPs workflow](mlops/index.md) to explore the dataset to deployment lifecycle for the Raspberry Pi 5.

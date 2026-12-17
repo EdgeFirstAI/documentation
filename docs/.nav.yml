@@ -273,6 +273,11 @@ nav:
             - platforms/quickstart/imx95/conversion/convert_neutron.md
           - platforms/quickstart/imx95/validate.md
           - platforms/quickstart/imx95/deploy.md
+      - MediaTek Platforms:
+        - Genio 700:
+          - platforms/quickstart/genio700/index.md
+          - platforms/quickstart/genio700/setup.md
+          - platforms/quickstart/genio700/npu.md
       - NVIDIA Platforms:
         - Jetson Orin Nano:
           - platforms/quickstart/jetson_orin/index.md

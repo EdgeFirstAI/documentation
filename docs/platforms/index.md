@@ -21,6 +21,10 @@ This section covers Quick Start guides for deploying the EdgeFirst workflow in y
     :-----------------------------:|:----------------------------: 
     [![imx8mp](assets/imx8mpevk-no-bg.png)](quickstart/imx8mplus/index.md) | [![imx95](assets/imx95.png)](quickstart/imx95/index.md)
 
+=== "MediaTek"
+
+    **[Genio 700 (Ezurio Tungsten700 SMARC)](quickstart/genio700/index.md)**
+
 === "NVIDIA"
 
     **[NVIDIA Jetson Orin Nano](quickstart/jetson_orin/index.md)**

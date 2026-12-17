@@ -379,10 +379,11 @@ outputs:
 
     # When the converter split this logical output, 'outputs' contains the
     # physical children. One level of nesting only.
-    # Physical children are a quantization concept — splitting minimizes
+    # Physical children are mostly a quantization concept — splitting minimizes
     # quantization error by giving each sub-tensor its own scale/zero_point.
-    # Float models do not need physical children since there is no
-    # quantization error to manage.
+    # A converter also splits an output the target cannot produce whole, in
+    # float models too; join_axis then says how the children rebuild it.
+    join_axis: int             # Axis of 'shape' the children are joined along, in order (see Merge Strategy)
     outputs:
       - name: string           # Physical tensor name (as produced by the converter)
         type: string           # Semantic type (matches parent, or more specific e.g. boxes_xy)
@@ -417,6 +418,7 @@ Each entry in the top-level `outputs[]` array is a **logical output**. A logical
 - Only **one level** of nesting is permitted (logical → physical). No deeper.
 - Semantic and decode fields (`decoder`, `encoding`, `score_format`, `normalized`) live on the logical output only — never on physical children.
 - Physical-tensor fields (`dtype`, `quantization`, `activation_applied`, `activation_required`, `scale_index`) live on the physical level. When a logical output has no children, it carries them directly because it IS the physical tensor.
+- `join_axis` lives on a logical output with children and says how the children rebuild it (see [Merge Strategy](#merge-strategy)).
 
 ```yaml
 # Logical output with no split — IS the physical tensor
@@ -566,7 +568,7 @@ Semantic and decode fields live on the **logical output** and apply to all child
 
 **Root-level only:** `decoder_version`, `nms` (HAL NMS mode), `nms_multi_label` (HAL multi-label decode). These describe model-wide behavior and never appear inside an `outputs[]` entry.
 
-**Logical output only:** `decoder`, `encoding`, `score_format`, `normalized`, `anchors`, `upsample`, `decode_mode`, `threshold`, `background_index`, `no_object_index`, `mask_activation`
+**Logical output only:** `decoder`, `encoding`, `score_format`, `normalized`, `anchors`, `join_axis`, `upsample`, `decode_mode`, `threshold`, `background_index`, `no_object_index`, `mask_activation`
 
 **Physical output only:** `quantization` (always required), `dtype`, `scale_index`, `activation_applied`, `activation_required`
 
@@ -612,12 +614,13 @@ For each logical output in outputs[]:
 
 ### Merge Strategy
 
-The `type` and `stride` fields on children tell the HAL which merge to perform:
+The logical output's `join_axis` and the children's `type` and `stride` fields tell the HAL which merge to perform:
 
-- **Channel sub-splits** (e.g., `boxes_xy` + `boxes_wh`): Concat along the channel dimension. Children have no `stride` field. The concatenated result matches the logical output's `shape`.
+- **Joins along `join_axis`** (e.g., an RKNN `output0` split per stride into `output_stride_8`, `output_stride_16` and `output_stride_32`): The children, in the order listed and each dequantized with its own `quantization`, are consecutive slices of the logical output along axis `join_axis` of the logical `shape`. Children have no `stride` field. Each child has the logical output's rank and its size on every other axis, and the children's sizes along `join_axis` add up to the logical size. The decode result is exactly that of the unsplit logical output. A decoder doesn't have to build the joined tensor: when the slices are independent, as anchors are, the HAL reads each child in place and combines the results, and it only concatenates when the decode needs the whole tensor.
+- **Channel sub-splits** (e.g., `boxes_xy` + `boxes_wh`): Concat along the channel dimension. Children have no `stride` field and the logical output has no `join_axis`. The concatenated result matches the logical output's `shape`.
 - **Per-scale splits** (e.g., `boxes_0` + `boxes_1` + `boxes_2`): Children carry `stride` fields. Flatten each child's spatial dimensions to a single axis (`H×W`), concat along that axis, then reshape and transpose so the merged result matches the logical output's `shape` and `dshape`. The `dshape` named dimensions on both the children and the logical parent disambiguate axis ordering (e.g., NCHW vs NHWC), so no layout assumptions are hard-coded.
 
-The HAL infers the merge strategy from child fields: presence of `stride` → spatial merge; absence → channel merge.
+The HAL infers the merge strategy from these fields: `join_axis` on the logical output → join along that axis; `stride` on the children → spatial merge; neither → channel merge. `join_axis` is never combined with children that carry `stride`.
 
 ### Direct Path Examples
 
@@ -2026,6 +2029,60 @@ ImageNet normalization, a top-left letterbox padded with 0.0 in the normalized d
       "stride": 4,
       "upsample": {"method": "bilinear", "align_corners": false},
       "decode_mode": "accurate"
+    }
+  ]
+}
+```
+
+### Example 9: Ultralytics YOLO11 Detection — RKNN (Logical, Joined Along the Anchor Axis)
+
+The RK3588 NPU cannot produce the 8,400-anchor `output0` of a 640×640 model as one tensor, so the RKNN converter splits the logical head along its anchor axis into one output per stride. The whole decode still runs on the NPU. `join_axis: 2` tells the HAL that the three outputs, each dequantized with its own quantization, are `output0` split along `num_boxes`. The HAL decodes each output in place and runs NMS once over the candidates of all three, so the split costs no copy. A logical model small enough to run whole has the same `output0` with no children and no `join_axis`.
+
+```json
+{
+  "schema_version": 2,
+  "decoder_version": "yolo11",
+  "nms": "class_aware",
+  "outputs": [
+    {
+      "name": "output0",
+      "type": "detection",
+      "shape": [1, 84, 8400],
+      "dshape": [
+        {"batch": 1},
+        {"num_features": 84},
+        {"num_boxes": 8400}
+      ],
+      "decoder": "ultralytics",
+      "normalized": true,
+      "score_format": "per_class",
+      "join_axis": 2,
+      "outputs": [
+        {
+          "name": "output_stride_8",
+          "type": "detection",
+          "shape": [1, 84, 6400],
+          "dshape": [{"batch": 1}, {"num_features": 84}, {"num_boxes": 6400}],
+          "dtype": "int8",
+          "quantization": {"scale": 0.00391, "zero_point": -128, "dtype": "int8"}
+        },
+        {
+          "name": "output_stride_16",
+          "type": "detection",
+          "shape": [1, 84, 1600],
+          "dshape": [{"batch": 1}, {"num_features": 84}, {"num_boxes": 1600}],
+          "dtype": "int8",
+          "quantization": {"scale": 0.00392, "zero_point": -128, "dtype": "int8"}
+        },
+        {
+          "name": "output_stride_32",
+          "type": "detection",
+          "shape": [1, 84, 400],
+          "dshape": [{"batch": 1}, {"num_features": 84}, {"num_boxes": 400}],
+          "dtype": "int8",
+          "quantization": {"scale": 0.00405, "zero_point": -122, "dtype": "int8"}
+        }
+      ]
     }
   ]
 }

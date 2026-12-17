@@ -29,7 +29,7 @@ EdgeFirst Studio is a fully managed cloud platform — no servers to provision, 
 
 ## Explore EdgeFirst Studio
 
-EdgeFirst Studio is accessible at {{ studio_link("edgefirst.studio") }}.  Upon visiting, you will see the EdgeFirst Studio landing page with an overview of the platform's features and capabilities — no account or sign-up is required to explore this page.
+EdgeFirst Studio is accessible at {{ studio_link("instance.edgefirst.studio") }}.  Upon visiting, you will see the EdgeFirst Studio landing page with an overview of the platform's features and capabilities — no account or sign-up is required to explore this page.
 
 On the landing page you can:
 

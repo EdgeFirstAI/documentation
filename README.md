@@ -84,14 +84,15 @@ Follow these conventions when working on the documentation.
 8. For production set `show_image_paths: false` under mkdocs.yml `extra: `. This will prevent the image path from being shown upon mouse hover in the docs which is used mostly for development process to ease the replacement of images.
 9. The site [remove.bg](https://www.remove.bg/) was used to remove the background from the platform screenshots.
 10. [Greenshot software](https://getgreenshot.org/) was used to take screenshots and image annotations in this documentation.
-11. For deployment across different stages (test/stage/saas) ensure the following links are updated under [macros.py](macros.py).
+11. Studio links use the placeholder host `instance.edgefirst.studio`, which the build replaces with `test.edgefirst.studio`, `stage.edgefirst.studio` or `edgefirst.studio` for the branch being published. See [CONTRIBUTING.md](CONTRIBUTING.md#edgefirst-studio-links). Shared links are defined under [macros.py](macros.py).
 
     ```python
     studio_urls = {
-        "studio": "https://test.edgefirst.studio/",
-        "signup": "https://test.edgefirst.studio/signup",
-        "login": "https://test.edgefirst.studio/login",
-        "price": "https://test.edgefirst.studio/price",
+        "studio": "https://instance.edgefirst.studio/",
+        "signup": "https://instance.edgefirst.studio/signup",
+        "login": "https://instance.edgefirst.studio/login",
+        "price": "https://instance.edgefirst.studio/price",
+        "project": "https://edgefirst.studio/public/projects",
     }
     ```
 

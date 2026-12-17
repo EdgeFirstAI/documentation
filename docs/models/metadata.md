@@ -578,10 +578,10 @@ When a logical output has no children, it also carries `dtype` and `quantization
 
 Per-type semantic fields are scoped to their output type:
 
-- `encoding` → `boxes` only
-- `score_format` → `scores` only
-- `normalized` → `boxes` and `detections` only
-- `anchors` → `boxes` with `encoding: anchor` only
+- `encoding` → `boxes` and `detection` only
+- `score_format` → `scores`, and `detection` with `decoder: ultralytics`, only
+- `normalized` → `boxes`, `detection` and `detections` only
+- `anchors` → `boxes` or `detection` with `encoding: anchor` only
 - `stride` on a non-split logical output → spatial stride hint (e.g. `protos` at stride 4)
 - `upsample`, `decode_mode`, `background_index` → `segmentation` and `masks` with `decoder: semantic`
 - `threshold` → single-channel `segmentation` with `decoder: semantic`

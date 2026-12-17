@@ -17,11 +17,14 @@ The Tungsten700 SMARC does not boot from an SD card. It is installed by booting 
 !!! warning "Data Loss"
     Installing from the rescue system erases the whole eMMC, including the persistent partition.
 
-1. On a Linux host, install `fastboot` (Android SDK platform-tools) and MediaTek's `genio-bootrom` tool:
+1. On a Linux host, install `fastboot` and MediaTek's `genio-bootrom` tool. On Debian or Ubuntu:
 
     ```shell
+    sudo apt install fastboot
     pip install genio-tools
     ```
+
+    On Fedora, `fastboot` is in the `android-tools` package. On other distributions, use `fastboot` from Google's [SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools).
 
 2. Download Ezurio's rescue bundle for the board, `image-summitsom-rescue-initramfs-mt8390-tungsten-smarc-summit-5.0.107.1.tar.bz2`, from the [EZ BSP 5.0.107.1 release](https://github.com/Ezurio/EZ-BSP-Yocto-Release-Packages/releases/tag/SUMMIT-REL-5.0.107.1), and unpack it.
 

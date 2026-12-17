@@ -25,12 +25,28 @@ jobs:
       - name: Fetch publishing branches
         run: git fetch --no-tags origin test stage saas main
 
+      - name: Load guard from the base branch
+        id: guard
+        env:
+          BASE: ${{ github.event.pull_request.base.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git cat-file -e "$BASE_SHA:.github/scripts/branch-guard.sh" 2>/dev/null; then
+            git show "$BASE_SHA:.github/scripts/branch-guard.sh" > "$RUNNER_TEMP/branch-guard.sh"
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$BASE has no branch guard"
+          fi
+
       - name: Check publishing order
+        if: steps.guard.outputs.found == 'true'
         env:
           BASE: ${{ github.event.pull_request.base.ref }}
           HEAD: ${{ github.event.pull_request.head.ref }}
           SHA: ${{ github.event.pull_request.head.sha }}
-        run: .github/scripts/branch-guard.sh "$BASE" "$HEAD" "$SHA"
+          BASE_REPO: ${{ github.event.pull_request.base.repo.full_name }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: bash "$RUNNER_TEMP/branch-guard.sh" "$BASE" "$HEAD" "$SHA" "$BASE_REPO" "$HEAD_REPO"
 
   build:
     runs-on: ubuntu-latest

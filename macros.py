@@ -11,7 +11,7 @@ def define_env(env):
         "signup": "https://instance.edgefirst.studio/signup",
         "login": "https://instance.edgefirst.studio/login",
         "price": "https://instance.edgefirst.studio/price",
-        "project": "https://instance.edgefirst.studio/public/projects",
+        "project": "https://edgefirst.studio/public/projects",
     }
 
     def resolve_path(path, page):        

@@ -86,7 +86,7 @@ The site uses `mike` for version management. Pull requests target `test`; conten
 
 - CI publishes on push to `test`, `stage` and `saas` (`.github/workflows/publish.yml`) to GitHub Pages via the `gh-pages` branch.
 - Pull requests run a strict build and a branch guard (`.github/workflows/build.yml`, `.github/scripts/branch-guard.sh`).
-- `.github/workflows/promote.yml` opens promotion pull requests that make the target branch identical to the source.
+- `.github/workflows/promote.yml` opens promotion pull requests that make the target branch identical to the source, and rebuilds an open one when its target changes.
 - Never merge `main`, `saas` or `stage` into `test`, and never branch from them.
 
 ### EdgeFirst Studio Links

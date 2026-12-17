@@ -7,11 +7,11 @@ from mkdocs.utils import get_relative_url
 def define_env(env):
     show_paths = env.variables.get("show_image_paths", False)
     studio_urls = {
-        "studio": "https://stage.edgefirst.studio/",
-        "signup": "https://stage.edgefirst.studio/signup",
-        "login": "https://stage.edgefirst.studio/login",
-        "price": "https://stage.edgefirst.studio/price",
-        "project": "https://stage.edgefirst.studio/public/projects",
+        "studio": "https://instance.edgefirst.studio/",
+        "signup": "https://instance.edgefirst.studio/signup",
+        "login": "https://instance.edgefirst.studio/login",
+        "price": "https://instance.edgefirst.studio/price",
+        "project": "https://edgefirst.studio/public/projects",
     }
 
     def resolve_path(path, page):        

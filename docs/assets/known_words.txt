@@ -202,6 +202,7 @@ europlug
 evk
 extremum
 extrinsics
+ezurio
 fargate
 fd
 fds
@@ -230,6 +231,7 @@ func
 fx
 fy
 gandham
+genio
 geospatially
 getfd
 getitem
@@ -565,6 +567,7 @@ redownload
 refclock
 refclocks
 refspec
+repo
 repr
 republishes
 requantize

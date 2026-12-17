@@ -35,6 +35,9 @@ uv run properdocs serve       # http://localhost:8000/
 # Strict build with spell check (runs on every pull request in the build workflow)
 uv run properdocs build -s
 
+# Build for a specific Studio instance (test, stage or saas; default test)
+STUDIO_INSTANCE=saas uv run properdocs serve
+
 # Versioned deploy with mike (used in CI and for local verification)
 uv run mike deploy -r <branch> <version> <alias>
 uv run mike serve
@@ -47,7 +50,9 @@ npx markdownlint-cli2 "docs/**/*.md"
 
 ### Site Structure
 
-- `mkdocs.yml` — Central configuration: nav structure, plugins, theme, markdown extensions
+- `mkdocs.yml` — Central configuration: nav structure, plugins, hooks, theme, markdown extensions
+- `hooks/studio_instance.py` — Build hook pointing `instance.edgefirst.studio` at the instance being built
+- `macros.py` — Jinja macros (`figure`, `img`, `video`, `studio_url`, `studio_link`)
 - `pyproject.toml` / `uv.lock` — Build dependencies; Dependabot updates the lock file and GitHub Actions in one weekly pull request
 - `docs/` — All documentation content organized by product area
 - `docs/.nav.yml` — Top-level navigation structure (used by `awesome-nav` plugin)
@@ -68,17 +73,25 @@ This is the most important architectural pattern. Reusable content lives in `doc
 
 This allows a single source of truth for content that appears in multiple pages. The `include-markdown` plugin handles relative URL rewriting. The `docs/discrete/` directory is excluded from direct site output via `exclude_docs: /discrete` in `mkdocs.yml`.
 
-### Versioned Deployment (mike)
+### Branches and Publishing
 
-The site uses `mike` for version management. Three branches auto-deploy via CI:
+The site uses `mike` for version management. Pull requests target `test`; content is then promoted `test` → `stage` → `saas` → `main`. See [CONTRIBUTING.md](../CONTRIBUTING.md) for the full workflow.
 
-| Branch | Purpose |
-|--------|---------|
-| `test` | Testing/preview |
-| `stage` | Staging |
-| `saas` | Production (set as `latest` default) |
+| Branch | Purpose | Studio host |
+|--------|---------|-------------|
+| `test` | Testing/preview; target of every pull request | `test.edgefirst.studio` |
+| `stage` | Staging | `stage.edgefirst.studio` |
+| `saas` | Production (set as `latest` default) | `edgefirst.studio` |
+| `main` | Mirror of `saas`; not published | — |
 
-CI runs on push to these branches (`.github/workflows/publish.yml`), deploys to GitHub Pages via `gh-pages` branch. Pull requests run a strict build (`.github/workflows/build.yml`).
+- CI publishes on push to `test`, `stage` and `saas` (`.github/workflows/publish.yml`) to GitHub Pages via the `gh-pages` branch.
+- Pull requests run a strict build and a branch guard (`.github/workflows/build.yml`, `.github/scripts/branch-guard.sh`).
+- `.github/workflows/promote.yml` opens promotion pull requests that make the target branch identical to the source, and rebuilds an open one when its target changes.
+- Never merge `main`, `saas` or `stage` into `test`, and never branch from them.
+
+### EdgeFirst Studio Links
+
+All branches hold identical content. Write `instance.edgefirst.studio` for links to the Studio instance matching the docs version; `hooks/studio_instance.py` replaces it at build time from the `STUDIO_INSTANCE` environment variable (`test`, `stage` or `saas`; default `test`). Write a literal host only when the text is about one specific instance: pages describing the instances or how to connect to each one, and content that only exists in production, such as public datasets, which link to `https://edgefirst.studio`. A hyperlink to `test.edgefirst.studio` or `stage.edgefirst.studio` fails the strict build unless the page sets `studio_literal_links: true` in its front matter.
 
 ### Key Plugins
 

@@ -472,7 +472,7 @@ Logical output types used across frameworks:
 | `detections` | Fully decoded post-NMS detections (end-to-end) | `[1, max_det, 6]` (x1,y1,x2,y2,conf,class) |
 | `segmentation` | Semantic segmentation per-pixel class scores | `[1, H, W, num_classes]` or `[1, num_classes, H, W]` |
 | `masks` | Semantic segmentation class map, argmax applied in the graph | `[1, H, W]` |
-| `detection` | Anchor-grid raw output requiring anchor decode | `[1, H, W, anchors×features]` |
+| `detection` | Combined raw head output: an anchor grid requiring anchor decode (`decoder: modelpack`), or Ultralytics boxes and class scores packed in one tensor (`decoder: ultralytics`) | `[1, H, W, anchors×features]` (`modelpack`) or `[1, 4 + num_classes, num_boxes]` (`ultralytics`) |
 | `class_logits` | Mask-classification per-query class logits (reserved) | `[1, num_queries, num_classes + 1]` |
 | `mask_logits` | Mask-classification per-query mask logits (reserved) | `[1, num_queries, H, W]` |
 
@@ -1144,7 +1144,7 @@ When a logical output has a `decoder` field set, the inference pipeline must:
 1. **Run model inference** → Get quantized physical tensors
 2. **Identify the logical output** → Each entry in `outputs[]`, with or without children
 3. **Dequantize physical tensors** → Using each child's `quantization` (or the logical's own if no children)
-4. **Reassemble into the logical tensor** → If the logical output has physical children, merge them per the rules in [HAL Decoder Algorithm — Merge Strategy](#merge-strategy) (channel concat for sub-splits, spatial concat for per-scale splits). If there are no children, the logical output IS the tensor.
+4. **Reassemble into the logical tensor** → If the logical output has physical children, merge them per the rules in [HAL Decoder Algorithm — Merge Strategy](#merge-strategy) (join along `join_axis` when the logical output declares one, channel concat for sub-splits, spatial concat for per-scale splits). A join along `join_axis` may be decoded child by child instead, when the decode doesn't need the whole tensor. If there are no children, the logical output IS the tensor.
 5. **Apply decoder** → Framework-specific: anchor decode (`modelpack`), DFL/direct decode (`ultralytics`)
 6. **Run NMS** → Unless the model has embedded NMS (`validation.nms: none`), using the mode from the root-level `nms` field (class-aware when absent)
 
@@ -1201,6 +1201,7 @@ Modern anchor-free detection using Distribution Focal Loss (DFL).
 - **DFL regression**: Converts 16-bin distribution to box coordinates (`encoding: dfl`)
 - **Direct coordinates**: YOLO26 uses reg_max=1 for direct 4-channel output (`encoding: direct`)
 - **Unified architecture**: Same decoder for YOLOv5, YOLOv8, YOLO11, YOLO26 — differences are captured by `encoding`, `score_format`, and `decoder_version`
+- **Combined output**: A single `type: detection` output of shape `[1, 4 + num_classes, num_boxes]` packs the boxes, already decoded in the graph (`encoding: direct`), ahead of the class scores. The HAL splits it on the feature axis. See [Example 9](#example-9-ultralytics-yolo11-detection-rknn-logical-joined-along-the-anchor-axis).
 
 **Decoding formula:**
 
@@ -2036,7 +2037,7 @@ ImageNet normalization, a top-left letterbox padded with 0.0 in the normalized d
 
 ### Example 9: Ultralytics YOLO11 Detection — RKNN (Logical, Joined Along the Anchor Axis)
 
-The RK3588 NPU cannot produce the 8,400-anchor `output0` of a 640×640 model as one tensor, so the RKNN converter splits the logical head along its anchor axis into one output per stride. The whole decode still runs on the NPU. `join_axis: 2` tells the HAL that the three outputs, each dequantized with its own quantization, are `output0` split along `num_boxes`. The HAL decodes each output in place and runs NMS once over the candidates of all three, so the split costs no copy. A logical model small enough to run whole has the same `output0` with no children and no `join_axis`.
+The RK3588 NPU cannot produce the 8,400-anchor `output0` of a 640×640 model as one tensor, so the RKNN converter splits the logical head along its anchor axis into one output per stride. The box decode (DFL and the anchor-point offsets) stays in the graph and runs on the NPU, so `output0` holds finished `xywh` boxes ahead of the 80 class scores (`encoding: direct`). The HAL's `ultralytics` decoder then applies the score threshold and NMS. `join_axis: 2` tells the HAL that the three outputs, each dequantized with its own quantization, are `output0` split along `num_boxes`. The HAL reads each output in place and runs NMS once over the candidates of all three, so the split costs no copy. A logical model small enough to run whole has the same `output0` with no children and no `join_axis`.
 
 ```json
 {
@@ -2054,6 +2055,7 @@ The RK3588 NPU cannot produce the 8,400-anchor `output0` of a 640×640 model as 
         {"num_boxes": 8400}
       ],
       "decoder": "ultralytics",
+      "encoding": "direct",
       "normalized": true,
       "score_format": "per_class",
       "join_axis": 2,

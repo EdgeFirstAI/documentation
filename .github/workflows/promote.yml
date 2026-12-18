@@ -1,0 +1,149 @@
+name: promote
+
+on:
+  workflow_dispatch:
+    inputs:
+      promotion:
+        description: Branch to promote
+        required: true
+        type: choice
+        options:
+          - test-to-stage
+          - stage-to-saas
+          - saas-to-main
+  push:
+    branches:
+      - stage
+      - saas
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
+  statuses: write
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  pull-request:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PROMOTION: ${{ inputs.promotion }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git user
+        run: |
+          git config --local user.email "support@edgefirst.ai"
+          git config --local user.name "EdgeFirst AI"
+
+      # A push to a target branch rebuilds the open promotion pull request into
+      # it, so the pull request keeps matching the source.
+      - name: Resolve promotion
+        id: resolve
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            case "$GITHUB_REF_NAME" in
+              stage) PROMOTION=test-to-stage ;;
+              saas) PROMOTION=stage-to-saas ;;
+              main) PROMOTION=saas-to-main ;;
+            esac
+          fi
+          src=${PROMOTION%%-to-*}
+          dst=${PROMOTION##*-to-}
+          branch="promote/$src-to-$dst"
+          open=$(gh pr list --base "$dst" --head "$branch" --state open --json url --jq '.[0].url // ""')
+          {
+            echo "src=$src"
+            echo "dst=$dst"
+            echo "branch=$branch"
+            echo "open=$open"
+          } >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ -z "$open" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No open $src-to-$dst promotion" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The promotion branch starts at the target and merges the source with the
+      # source's tree, so merging the pull request leaves the target identical to
+      # the source.
+      - name: Prepare promotion branch
+        id: prepare
+        if: steps.resolve.outputs.run == 'true'
+        env:
+          src: ${{ steps.resolve.outputs.src }}
+          dst: ${{ steps.resolve.outputs.dst }}
+          branch: ${{ steps.resolve.outputs.branch }}
+          open: ${{ steps.resolve.outputs.open }}
+        run: |
+          if git diff --quiet "origin/$dst" "origin/$src"; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "$dst already matches $src" >> "$GITHUB_STEP_SUMMARY"
+            if [ -n "$open" ]; then
+              gh pr close "$open" --delete-branch \
+                --comment "\`$dst\` already matches \`$src\`; nothing to promote."
+              echo "Closed $open" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+          git switch -c "$branch" "origin/$dst"
+          git merge --no-ff --no-commit -s ours "origin/$src"
+          git read-tree --reset -u "origin/$src"
+          git commit -m "Promote $src to $dst"
+          git diff --quiet "origin/$src" HEAD
+
+          {
+            echo "Promotes \`$src\` ($(git rev-parse --short "origin/$src")) to \`$dst\`. After merging, \`$dst\` is identical to \`$src\`."
+            echo
+            echo "Commits on \`$src\` that are new to \`$dst\`:"
+            echo
+            echo '```text'
+            git log --oneline --no-merges "origin/$dst..origin/$src" | head -100
+            echo '```'
+            base=$(git merge-base "origin/$src" "origin/$dst")
+            dropped=$(git diff --name-only "$base" "origin/$dst" | while read -r f; do
+              git diff --quiet "origin/$src" "origin/$dst" -- "$f" || echo "$f"
+            done)
+            if [ -n "$dropped" ]; then
+              echo
+              echo "Changes made directly on \`$dst\` that this promotion replaces with the \`$src\` version:"
+              echo
+              echo '```text'
+              echo "$dropped"
+              echo '```'
+            fi
+          } > promotion-body.md
+          cat promotion-body.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open pull request
+        if: steps.prepare.outputs.changed == 'true'
+        env:
+          SRC: ${{ steps.resolve.outputs.src }}
+          DST: ${{ steps.resolve.outputs.dst }}
+          BRANCH: ${{ steps.resolve.outputs.branch }}
+          OPEN: ${{ steps.resolve.outputs.open }}
+        run: |
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          sha=$(git rev-parse HEAD)
+          state=success
+          bash .github/scripts/branch-guard.sh "$DST" "$BRANCH" "$sha" \
+            "$GITHUB_REPOSITORY" "$GITHUB_REPOSITORY" || state=failure
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$sha" \
+            -f state="$state" -f context=branch-guard \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ -n "$OPEN" ]; then
+            gh pr edit "$OPEN" --body-file promotion-body.md
+            echo "Updated $OPEN" >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh pr create --base "$DST" --head "$BRANCH" \
+              --title "Promote $SRC to $DST" --body-file promotion-body.md
+          fi

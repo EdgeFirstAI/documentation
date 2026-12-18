@@ -56,6 +56,9 @@ validation:
 exclude_docs: |
   /discrete
 
+hooks:
+  - hooks/studio_instance.py
+
 plugins:
   - awesome-nav:
   - autorefs:

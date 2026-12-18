@@ -45,6 +45,7 @@ jobs:
       - name: Deploy to GitHub Pages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STUDIO_INSTANCE: ${{ github.ref_name }}
         run: uv run --locked mike deploy --push ${{ github.ref_name }}
 
       - name: Set default version

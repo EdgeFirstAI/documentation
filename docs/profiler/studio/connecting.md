@@ -77,8 +77,8 @@ Treat the token like an SSH private key — anyone with it can act as you agains
 ## Verifying the connection
 
 ```sh
-edgefirst-profiler login
-# Logged in as you@example.com on https://edgefirst.studio
+edgefirst-profiler login --server test
+# Logged in as you@example.com on https://test.edgefirst.studio
 ```
 
 The profiler does not currently expose a standalone `whoami` subcommand. Re-running `login` is the simplest way to confirm the saved token still works; if it has expired, `login` prompts for credentials again.

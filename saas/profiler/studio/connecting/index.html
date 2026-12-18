@@ -1872,8 +1872,8 @@ edgefirst-profiler<span class="w"> </span>validate<span class="w"> </span>--sess
 </ul>
 <p>Treat the token like an <abbr title="Secure Shell">SSH</abbr> private key — anyone with it can act as you against the Studio <abbr title="Application Programming Interface">API</abbr>. To invalidate the token immediately, delete the file and rotate your Studio password.</p>
 <h2 id="verifying-the-connection">Verifying the connection</h2>
-<div class="highlight"><pre><span></span><code>edgefirst-profiler<span class="w"> </span>login
-<span class="c1"># Logged in as you@example.com on https://edgefirst.studio</span>
+<div class="highlight"><pre><span></span><code>edgefirst-profiler<span class="w"> </span>login<span class="w"> </span>--server<span class="w"> </span><span class="nb">test</span>
+<span class="c1"># Logged in as you@example.com on https://test.edgefirst.studio</span>
 </code></pre></div>
 <p>The profiler does not currently expose a standalone <code>whoami</code> subcommand. Re-running <code>login</code> is the simplest way to confirm the saved token still works; if it has expired, <code>login</code> prompts for credentials again.</p>
 <h2 id="logging-out">Logging out</h2>

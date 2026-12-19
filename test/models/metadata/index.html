@@ -2416,6 +2416,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#example-9-ultralytics-yolo11-detection-rknn-logical-joined-along-the-anchor-axis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example 9: Ultralytics YOLO11 Detection — RKNN (Logical, Joined Along the Anchor Axis)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#instance-segmentation-mask-computation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4071,6 +4082,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#example-9-ultralytics-yolo11-detection-rknn-logical-joined-along-the-anchor-axis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example 9: Ultralytics YOLO11 Detection — RKNN (Logical, Joined Along the Anchor Axis)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#instance-segmentation-mask-computation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4911,10 +4933,11 @@
 
 <span class="w">    </span><span class="c1"># When the converter split this logical output, 'outputs' contains the</span>
 <span class="w">    </span><span class="c1"># physical children. One level of nesting only.</span>
-<span class="w">    </span><span class="c1"># Physical children are a quantization concept — splitting minimizes</span>
+<span class="w">    </span><span class="c1"># Physical children are mostly a quantization concept — splitting minimizes</span>
 <span class="w">    </span><span class="c1"># quantization error by giving each sub-tensor its own scale/zero_point.</span>
-<span class="w">    </span><span class="c1"># Float models do not need physical children since there is no</span>
-<span class="w">    </span><span class="c1"># quantization error to manage.</span>
+<span class="w">    </span><span class="c1"># A converter also splits an output the target cannot produce whole, in</span>
+<span class="w">    </span><span class="c1"># float models too; join_axis then says how the children rebuild it.</span>
+<span class="w">    </span><span class="nt">join_axis</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">int</span><span class="w">             </span><span class="c1"># Axis of 'shape' the children are joined along, in order (see Merge Strategy)</span>
 <span class="w">    </span><span class="nt">outputs</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">string</span><span class="w">           </span><span class="c1"># Physical tensor name (as produced by the converter)</span>
 <span class="w">        </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">string</span><span class="w">           </span><span class="c1"># Semantic type (matches parent, or more specific e.g. boxes_xy)</span>
@@ -4943,6 +4966,7 @@
 <li>Only <strong>one level</strong> of nesting is permitted (logical → physical). No deeper.</li>
 <li>Semantic and decode fields (<code>decoder</code>, <code>encoding</code>, <code>score_format</code>, <code>normalized</code>) live on the logical output only — never on physical children.</li>
 <li>Physical-tensor fields (<code>dtype</code>, <code>quantization</code>, <code>activation_applied</code>, <code>activation_required</code>, <code>scale_index</code>) live on the physical level. When a logical output has no children, it carries them directly because it IS the physical tensor.</li>
+<li><code>join_axis</code> lives on a logical output with children and says how the children rebuild it (see <a href="#merge-strategy">Merge Strategy</a>).</li>
 </ul>
 <div class="highlight"><pre><span></span><code><span class="c1"># Logical output with no split — IS the physical tensor</span>
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">scores</span>
@@ -5041,8 +5065,8 @@
 </tr>
 <tr>
 <td><code>detection</code></td>
-<td>Anchor-grid raw output requiring anchor decode</td>
-<td><code>[1, H, W, anchors×features]</code></td>
+<td>Combined raw head output: an anchor grid requiring anchor decode (<code>decoder: modelpack</code>), or Ultralytics boxes and class scores packed in one tensor (<code>decoder: ultralytics</code>)</td>
+<td><code>[1, H, W, anchors×features]</code> (<code>modelpack</code>) or <code>[1, 4 + num_classes, num_boxes]</code> (<code>ultralytics</code>)</td>
 </tr>
 <tr>
 <td><code>class_logits</code></td>
@@ -5228,16 +5252,16 @@
 <h3 id="logical-vs-physical-field-placement">Logical vs Physical Field Placement</h3>
 <p>Semantic and decode fields live on the <strong>logical output</strong> and apply to all children. Physical children carry only tensor-level fields.</p>
 <p><strong>Root-level only:</strong> <code>decoder_version</code>, <code>nms</code> (<abbr title="Hardware Abstraction Layer">HAL</abbr> <abbr title="Non-Maximum Suppression">NMS</abbr> mode), <code>nms_multi_label</code> (<abbr title="Hardware Abstraction Layer">HAL</abbr> multi-label decode). These describe model-wide behavior and never appear inside an <code>outputs[]</code> entry.</p>
-<p><strong>Logical output only:</strong> <code>decoder</code>, <code>encoding</code>, <code>score_format</code>, <code>normalized</code>, <code>anchors</code>, <code>upsample</code>, <code>decode_mode</code>, <code>threshold</code>, <code>background_index</code>, <code>no_object_index</code>, <code>mask_activation</code></p>
+<p><strong>Logical output only:</strong> <code>decoder</code>, <code>encoding</code>, <code>score_format</code>, <code>normalized</code>, <code>anchors</code>, <code>join_axis</code>, <code>upsample</code>, <code>decode_mode</code>, <code>threshold</code>, <code>background_index</code>, <code>no_object_index</code>, <code>mask_activation</code></p>
 <p><strong>Physical output only:</strong> <code>quantization</code> (always required), <code>dtype</code>, <code>scale_index</code>, <code>activation_applied</code>, <code>activation_required</code></p>
 <p><strong>Both levels:</strong> <code>name</code>, <code>type</code>, <code>shape</code>, <code>dshape</code>, <code>stride</code></p>
 <p>When a logical output has no children, it also carries <code>dtype</code> and <code>quantization</code> directly — it IS the physical tensor.</p>
 <p>Per-type semantic fields are scoped to their output type:</p>
 <ul>
-<li><code>encoding</code> → <code>boxes</code> only</li>
-<li><code>score_format</code> → <code>scores</code> only</li>
-<li><code>normalized</code> → <code>boxes</code> and <code>detections</code> only</li>
-<li><code>anchors</code> → <code>boxes</code> with <code>encoding: anchor</code> only</li>
+<li><code>encoding</code> → <code>boxes</code> and <code>detection</code> only</li>
+<li><code>score_format</code> → <code>scores</code>, and <code>detection</code> with <code>decoder: ultralytics</code>, only</li>
+<li><code>normalized</code> → <code>boxes</code>, <code>detection</code> and <code>detections</code> only</li>
+<li><code>anchors</code> → <code>boxes</code> or <code>detection</code> with <code>encoding: anchor</code> only</li>
 <li><code>stride</code> on a non-split logical output → spatial stride hint (e.g. <code>protos</code> at stride 4)</li>
 <li><code>upsample</code>, <code>decode_mode</code>, <code>background_index</code> → <code>segmentation</code> and <code>masks</code> with <code>decoder: semantic</code></li>
 <li><code>threshold</code> → single-channel <code>segmentation</code> with <code>decoder: semantic</code></li>
@@ -5264,12 +5288,13 @@
     decode_standard(output)
 </code></pre></div>
 <h3 id="merge-strategy">Merge Strategy</h3>
-<p>The <code>type</code> and <code>stride</code> fields on children tell the <abbr title="Hardware Abstraction Layer">HAL</abbr> which merge to perform:</p>
+<p>The logical output's <code>join_axis</code> and the children's <code>type</code> and <code>stride</code> fields tell the <abbr title="Hardware Abstraction Layer">HAL</abbr> which merge to perform:</p>
 <ul>
-<li><strong>Channel sub-splits</strong> (e.g., <code>boxes_xy</code> + <code>boxes_wh</code>): Concat along the channel dimension. Children have no <code>stride</code> field. The concatenated result matches the logical output's <code>shape</code>.</li>
+<li><strong>Joins along <code>join_axis</code></strong> (e.g., an RKNN <code>output0</code> split per stride into <code>output_stride_8</code>, <code>output_stride_16</code> and <code>output_stride_32</code>): The children, in the order listed and each dequantized with its own <code>quantization</code>, are consecutive slices of the logical output along axis <code>join_axis</code> of the logical <code>shape</code>. Children have no <code>stride</code> field. Each child has the logical output's rank and its size on every other axis, and the children's sizes along <code>join_axis</code> add up to the logical size. The decode result is exactly that of the unsplit logical output. A decoder doesn't have to build the joined tensor: when the slices are independent, as anchors are, the <abbr title="Hardware Abstraction Layer">HAL</abbr> reads each child in place and combines the results, and it only concatenates when the decode needs the whole tensor.</li>
+<li><strong>Channel sub-splits</strong> (e.g., <code>boxes_xy</code> + <code>boxes_wh</code>): Concat along the channel dimension. Children have no <code>stride</code> field and the logical output has no <code>join_axis</code>. The concatenated result matches the logical output's <code>shape</code>.</li>
 <li><strong>Per-scale splits</strong> (e.g., <code>boxes_0</code> + <code>boxes_1</code> + <code>boxes_2</code>): Children carry <code>stride</code> fields. Flatten each child's spatial dimensions to a single axis (<code>H×W</code>), concat along that axis, then reshape and transpose so the merged result matches the logical output's <code>shape</code> and <code>dshape</code>. The <code>dshape</code> named dimensions on both the children and the logical parent disambiguate axis ordering (e.g., <abbr title="Tensor layout — Batch, Channels, Height, Width">NCHW</abbr> vs <abbr title="Tensor layout — Batch, Height, Width, Channels">NHWC</abbr>), so no layout assumptions are hard-coded.</li>
 </ul>
-<p>The <abbr title="Hardware Abstraction Layer">HAL</abbr> infers the merge strategy from child fields: presence of <code>stride</code> → spatial merge; absence → channel merge.</p>
+<p>The <abbr title="Hardware Abstraction Layer">HAL</abbr> infers the merge strategy from these fields: <code>join_axis</code> on the logical output → join along that axis; <code>stride</code> on the children → spatial merge; neither → channel merge. <code>join_axis</code> is never combined with children that carry <code>stride</code>.</p>
 <h3 id="direct-path-examples">Direct Path Examples</h3>
 <table>
 <thead>
@@ -6116,7 +6141,7 @@
 <li><strong>Run model inference</strong> → Get quantized physical tensors</li>
 <li><strong>Identify the logical output</strong> → Each entry in <code>outputs[]</code>, with or without children</li>
 <li><strong>Dequantize physical tensors</strong> → Using each child's <code>quantization</code> (or the logical's own if no children)</li>
-<li><strong>Reassemble into the logical tensor</strong> → If the logical output has physical children, merge them per the rules in <a href="#merge-strategy"><abbr title="Hardware Abstraction Layer">HAL</abbr> Decoder Algorithm — Merge Strategy</a> (channel concat for sub-splits, spatial concat for per-scale splits). If there are no children, the logical output IS the tensor.</li>
+<li><strong>Reassemble into the logical tensor</strong> → If the logical output has physical children, merge them per the rules in <a href="#merge-strategy"><abbr title="Hardware Abstraction Layer">HAL</abbr> Decoder Algorithm — Merge Strategy</a> (join along <code>join_axis</code> when the logical output declares one, channel concat for sub-splits, spatial concat for per-scale splits). A join along <code>join_axis</code> may be decoded child by child instead, when the decode doesn't need the whole tensor. If there are no children, the logical output IS the tensor.</li>
 <li><strong>Apply decoder</strong> → Framework-specific: anchor decode (<code>modelpack</code>), <abbr title="Distribution Focal Loss">DFL</abbr>/direct decode (<code>ultralytics</code>)</li>
 <li><strong>Run <abbr title="Non-Maximum Suppression">NMS</abbr></strong> → Unless the model has embedded <abbr title="Non-Maximum Suppression">NMS</abbr> (<code>validation.nms: none</code>), using the mode from the root-level <code>nms</code> field (class-aware when absent)</li>
 </ol>
@@ -6159,6 +6184,7 @@
 <li><strong><abbr title="Distribution Focal Loss">DFL</abbr> regression</strong>: Converts 16-bin distribution to box coordinates (<code>encoding: dfl</code>)</li>
 <li><strong>Direct coordinates</strong>: YOLO26 uses reg_max=1 for direct 4-channel output (<code>encoding: direct</code>)</li>
 <li><strong>Unified architecture</strong>: Same decoder for YOLOv5, YOLOv8, YOLO11, YOLO26 — differences are captured by <code>encoding</code>, <code>score_format</code>, and <code>decoder_version</code></li>
+<li><strong>Combined output</strong>: A single <code>type: detection</code> output of shape <code>[1, 4 + num_classes, num_boxes]</code> packs the boxes, already decoded in the graph (<code>encoding: direct</code>), ahead of the class scores. The <abbr title="Hardware Abstraction Layer">HAL</abbr> splits it on the feature axis. See <a href="#example-9-ultralytics-yolo11-detection-rknn-logical-joined-along-the-anchor-axis">Example 9</a>.</li>
 </ul>
 <p><strong>Decoding formula:</strong></p>
 <div class="highlight"><pre><span></span><code><span class="c1"># DFL converts 16-bin distribution to coordinate value (encoding: dfl only)</span>
@@ -7215,6 +7241,57 @@
 <span class="w">      </span><span class="nt">"stride"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"upsample"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bilinear"</span><span class="p">,</span><span class="w"> </span><span class="nt">"align_corners"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">},</span>
 <span class="w">      </span><span class="nt">"decode_mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"accurate"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="example-9-ultralytics-yolo11-detection-rknn-logical-joined-along-the-anchor-axis">Example 9: Ultralytics YOLO11 Detection — RKNN (Logical, Joined Along the Anchor Axis)</h3>
+<p>The RK3588 <abbr title="Neural Processing Unit">NPU</abbr> cannot produce the 8,400-anchor <code>output0</code> of a 640×640 model as one tensor, so the RKNN converter splits the logical head along its anchor axis into one output per stride. The box decode (<abbr title="Distribution Focal Loss">DFL</abbr> and the anchor-point offsets) stays in the graph and runs on the <abbr title="Neural Processing Unit">NPU</abbr>, so <code>output0</code> holds finished <code>xywh</code> boxes ahead of the 80 class scores (<code>encoding: direct</code>). The <abbr title="Hardware Abstraction Layer">HAL</abbr>'s <code>ultralytics</code> decoder then applies the score threshold and <abbr title="Non-Maximum Suppression">NMS</abbr>. <code>join_axis: 2</code> tells the <abbr title="Hardware Abstraction Layer">HAL</abbr> that the three outputs, each dequantized with its own quantization, are <code>output0</code> split along <code>num_boxes</code>. The <abbr title="Hardware Abstraction Layer">HAL</abbr> reads each output in place and runs <abbr title="Non-Maximum Suppression">NMS</abbr> once over the candidates of all three, so the split costs no copy. A logical model small enough to run whole has the same <code>output0</code> with no children and no <code>join_axis</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"schema_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"decoder_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"yolo11"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"nms"</span><span class="p">:</span><span class="w"> </span><span class="s2">"class_aware"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"outputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"output0"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"detection"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"shape"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">84</span><span class="p">,</span><span class="w"> </span><span class="mi">8400</span><span class="p">],</span>
+<span class="w">      </span><span class="nt">"dshape"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span><span class="nt">"batch"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="nt">"num_features"</span><span class="p">:</span><span class="w"> </span><span class="mi">84</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="nt">"num_boxes"</span><span class="p">:</span><span class="w"> </span><span class="mi">8400</span><span class="p">}</span>
+<span class="w">      </span><span class="p">],</span>
+<span class="w">      </span><span class="nt">"decoder"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ultralytics"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"encoding"</span><span class="p">:</span><span class="w"> </span><span class="s2">"direct"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"normalized"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"score_format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"per_class"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"join_axis"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"outputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">          </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"output_stride_8"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"detection"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"shape"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">84</span><span class="p">,</span><span class="w"> </span><span class="mi">6400</span><span class="p">],</span>
+<span class="w">          </span><span class="nt">"dshape"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"batch"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="nt">"num_features"</span><span class="p">:</span><span class="w"> </span><span class="mi">84</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="nt">"num_boxes"</span><span class="p">:</span><span class="w"> </span><span class="mi">6400</span><span class="p">}],</span>
+<span class="w">          </span><span class="nt">"dtype"</span><span class="p">:</span><span class="w"> </span><span class="s2">"int8"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"quantization"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"scale"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.00391</span><span class="p">,</span><span class="w"> </span><span class="nt">"zero_point"</span><span class="p">:</span><span class="w"> </span><span class="mi">-128</span><span class="p">,</span><span class="w"> </span><span class="nt">"dtype"</span><span class="p">:</span><span class="w"> </span><span class="s2">"int8"</span><span class="p">}</span>
+<span class="w">        </span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">          </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"output_stride_16"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"detection"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"shape"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">84</span><span class="p">,</span><span class="w"> </span><span class="mi">1600</span><span class="p">],</span>
+<span class="w">          </span><span class="nt">"dshape"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"batch"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="nt">"num_features"</span><span class="p">:</span><span class="w"> </span><span class="mi">84</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="nt">"num_boxes"</span><span class="p">:</span><span class="w"> </span><span class="mi">1600</span><span class="p">}],</span>
+<span class="w">          </span><span class="nt">"dtype"</span><span class="p">:</span><span class="w"> </span><span class="s2">"int8"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"quantization"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"scale"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.00392</span><span class="p">,</span><span class="w"> </span><span class="nt">"zero_point"</span><span class="p">:</span><span class="w"> </span><span class="mi">-128</span><span class="p">,</span><span class="w"> </span><span class="nt">"dtype"</span><span class="p">:</span><span class="w"> </span><span class="s2">"int8"</span><span class="p">}</span>
+<span class="w">        </span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">          </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"output_stride_32"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"detection"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"shape"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">84</span><span class="p">,</span><span class="w"> </span><span class="mi">400</span><span class="p">],</span>
+<span class="w">          </span><span class="nt">"dshape"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"batch"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="nt">"num_features"</span><span class="p">:</span><span class="w"> </span><span class="mi">84</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="nt">"num_boxes"</span><span class="p">:</span><span class="w"> </span><span class="mi">400</span><span class="p">}],</span>
+<span class="w">          </span><span class="nt">"dtype"</span><span class="p">:</span><span class="w"> </span><span class="s2">"int8"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"quantization"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"scale"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.00405</span><span class="p">,</span><span class="w"> </span><span class="nt">"zero_point"</span><span class="p">:</span><span class="w"> </span><span class="mi">-122</span><span class="p">,</span><span class="w"> </span><span class="nt">"dtype"</span><span class="p">:</span><span class="w"> </span><span class="s2">"int8"</span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">      </span><span class="p">]</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>

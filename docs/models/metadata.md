@@ -379,10 +379,11 @@ outputs:
 
     # When the converter split this logical output, 'outputs' contains the
     # physical children. One level of nesting only.
-    # Physical children are a quantization concept — splitting minimizes
+    # Physical children are mostly a quantization concept — splitting minimizes
     # quantization error by giving each sub-tensor its own scale/zero_point.
-    # Float models do not need physical children since there is no
-    # quantization error to manage.
+    # A converter also splits an output the target cannot produce whole, in
+    # float models too; join_axis then says how the children rebuild it.
+    join_axis: int             # Axis of 'shape' the children are joined along, in order (see Merge Strategy)
     outputs:
       - name: string           # Physical tensor name (as produced by the converter)
         type: string           # Semantic type (matches parent, or more specific e.g. boxes_xy)
@@ -417,6 +418,7 @@ Each entry in the top-level `outputs[]` array is a **logical output**. A logical
 - Only **one level** of nesting is permitted (logical → physical). No deeper.
 - Semantic and decode fields (`decoder`, `encoding`, `score_format`, `normalized`) live on the logical output only — never on physical children.
 - Physical-tensor fields (`dtype`, `quantization`, `activation_applied`, `activation_required`, `scale_index`) live on the physical level. When a logical output has no children, it carries them directly because it IS the physical tensor.
+- `join_axis` lives on a logical output with children and says how the children rebuild it (see [Merge Strategy](#merge-strategy)).
 
 ```yaml
 # Logical output with no split — IS the physical tensor
@@ -470,7 +472,7 @@ Logical output types used across frameworks:
 | `detections` | Fully decoded post-NMS detections (end-to-end) | `[1, max_det, 6]` (x1,y1,x2,y2,conf,class) |
 | `segmentation` | Semantic segmentation per-pixel class scores | `[1, H, W, num_classes]` or `[1, num_classes, H, W]` |
 | `masks` | Semantic segmentation class map, argmax applied in the graph | `[1, H, W]` |
-| `detection` | Anchor-grid raw output requiring anchor decode | `[1, H, W, anchors×features]` |
+| `detection` | Combined raw head output: an anchor grid requiring anchor decode (`decoder: modelpack`), or Ultralytics boxes and class scores packed in one tensor (`decoder: ultralytics`) | `[1, H, W, anchors×features]` (`modelpack`) or `[1, 4 + num_classes, num_boxes]` (`ultralytics`) |
 | `class_logits` | Mask-classification per-query class logits (reserved) | `[1, num_queries, num_classes + 1]` |
 | `mask_logits` | Mask-classification per-query mask logits (reserved) | `[1, num_queries, H, W]` |
 
@@ -566,7 +568,7 @@ Semantic and decode fields live on the **logical output** and apply to all child
 
 **Root-level only:** `decoder_version`, `nms` (HAL NMS mode), `nms_multi_label` (HAL multi-label decode). These describe model-wide behavior and never appear inside an `outputs[]` entry.
 
-**Logical output only:** `decoder`, `encoding`, `score_format`, `normalized`, `anchors`, `upsample`, `decode_mode`, `threshold`, `background_index`, `no_object_index`, `mask_activation`
+**Logical output only:** `decoder`, `encoding`, `score_format`, `normalized`, `anchors`, `join_axis`, `upsample`, `decode_mode`, `threshold`, `background_index`, `no_object_index`, `mask_activation`
 
 **Physical output only:** `quantization` (always required), `dtype`, `scale_index`, `activation_applied`, `activation_required`
 
@@ -576,10 +578,10 @@ When a logical output has no children, it also carries `dtype` and `quantization
 
 Per-type semantic fields are scoped to their output type:
 
-- `encoding` → `boxes` only
-- `score_format` → `scores` only
-- `normalized` → `boxes` and `detections` only
-- `anchors` → `boxes` with `encoding: anchor` only
+- `encoding` → `boxes` and `detection` only
+- `score_format` → `scores`, and `detection` with `decoder: ultralytics`, only
+- `normalized` → `boxes`, `detection` and `detections` only
+- `anchors` → `boxes` or `detection` with `encoding: anchor` only
 - `stride` on a non-split logical output → spatial stride hint (e.g. `protos` at stride 4)
 - `upsample`, `decode_mode`, `background_index` → `segmentation` and `masks` with `decoder: semantic`
 - `threshold` → single-channel `segmentation` with `decoder: semantic`
@@ -612,12 +614,13 @@ For each logical output in outputs[]:
 
 ### Merge Strategy
 
-The `type` and `stride` fields on children tell the HAL which merge to perform:
+The logical output's `join_axis` and the children's `type` and `stride` fields tell the HAL which merge to perform:
 
-- **Channel sub-splits** (e.g., `boxes_xy` + `boxes_wh`): Concat along the channel dimension. Children have no `stride` field. The concatenated result matches the logical output's `shape`.
+- **Joins along `join_axis`** (e.g., an RKNN `output0` split per stride into `output_stride_8`, `output_stride_16` and `output_stride_32`): The children, in the order listed and each dequantized with its own `quantization`, are consecutive slices of the logical output along axis `join_axis` of the logical `shape`. Children have no `stride` field. Each child has the logical output's rank and its size on every other axis, and the children's sizes along `join_axis` add up to the logical size. The decode result is exactly that of the unsplit logical output. A decoder doesn't have to build the joined tensor: when the slices are independent, as anchors are, the HAL reads each child in place and combines the results, and it only concatenates when the decode needs the whole tensor.
+- **Channel sub-splits** (e.g., `boxes_xy` + `boxes_wh`): Concat along the channel dimension. Children have no `stride` field and the logical output has no `join_axis`. The concatenated result matches the logical output's `shape`.
 - **Per-scale splits** (e.g., `boxes_0` + `boxes_1` + `boxes_2`): Children carry `stride` fields. Flatten each child's spatial dimensions to a single axis (`H×W`), concat along that axis, then reshape and transpose so the merged result matches the logical output's `shape` and `dshape`. The `dshape` named dimensions on both the children and the logical parent disambiguate axis ordering (e.g., NCHW vs NHWC), so no layout assumptions are hard-coded.
 
-The HAL infers the merge strategy from child fields: presence of `stride` → spatial merge; absence → channel merge.
+The HAL infers the merge strategy from these fields: `join_axis` on the logical output → join along that axis; `stride` on the children → spatial merge; neither → channel merge. `join_axis` is never combined with children that carry `stride`.
 
 ### Direct Path Examples
 
@@ -1141,7 +1144,7 @@ When a logical output has a `decoder` field set, the inference pipeline must:
 1. **Run model inference** → Get quantized physical tensors
 2. **Identify the logical output** → Each entry in `outputs[]`, with or without children
 3. **Dequantize physical tensors** → Using each child's `quantization` (or the logical's own if no children)
-4. **Reassemble into the logical tensor** → If the logical output has physical children, merge them per the rules in [HAL Decoder Algorithm — Merge Strategy](#merge-strategy) (channel concat for sub-splits, spatial concat for per-scale splits). If there are no children, the logical output IS the tensor.
+4. **Reassemble into the logical tensor** → If the logical output has physical children, merge them per the rules in [HAL Decoder Algorithm — Merge Strategy](#merge-strategy) (join along `join_axis` when the logical output declares one, channel concat for sub-splits, spatial concat for per-scale splits). A join along `join_axis` may be decoded child by child instead, when the decode doesn't need the whole tensor. If there are no children, the logical output IS the tensor.
 5. **Apply decoder** → Framework-specific: anchor decode (`modelpack`), DFL/direct decode (`ultralytics`)
 6. **Run NMS** → Unless the model has embedded NMS (`validation.nms: none`), using the mode from the root-level `nms` field (class-aware when absent)
 
@@ -1198,6 +1201,7 @@ Modern anchor-free detection using Distribution Focal Loss (DFL).
 - **DFL regression**: Converts 16-bin distribution to box coordinates (`encoding: dfl`)
 - **Direct coordinates**: YOLO26 uses reg_max=1 for direct 4-channel output (`encoding: direct`)
 - **Unified architecture**: Same decoder for YOLOv5, YOLOv8, YOLO11, YOLO26 — differences are captured by `encoding`, `score_format`, and `decoder_version`
+- **Combined output**: A single `type: detection` output of shape `[1, 4 + num_classes, num_boxes]` packs the boxes, already decoded in the graph (`encoding: direct`), ahead of the class scores. The HAL splits it on the feature axis. See [Example 9](#example-9-ultralytics-yolo11-detection-rknn-logical-joined-along-the-anchor-axis).
 
 **Decoding formula:**
 
@@ -2026,6 +2030,61 @@ ImageNet normalization, a top-left letterbox padded with 0.0 in the normalized d
       "stride": 4,
       "upsample": {"method": "bilinear", "align_corners": false},
       "decode_mode": "accurate"
+    }
+  ]
+}
+```
+
+### Example 9: Ultralytics YOLO11 Detection — RKNN (Logical, Joined Along the Anchor Axis)
+
+The RK3588 NPU cannot produce the 8,400-anchor `output0` of a 640×640 model as one tensor, so the RKNN converter splits the logical head along its anchor axis into one output per stride. The box decode (DFL and the anchor-point offsets) stays in the graph and runs on the NPU, so `output0` holds finished `xywh` boxes ahead of the 80 class scores (`encoding: direct`). The HAL's `ultralytics` decoder then applies the score threshold and NMS. `join_axis: 2` tells the HAL that the three outputs, each dequantized with its own quantization, are `output0` split along `num_boxes`. The HAL reads each output in place and runs NMS once over the candidates of all three, so the split costs no copy. A logical model small enough to run whole has the same `output0` with no children and no `join_axis`.
+
+```json
+{
+  "schema_version": 2,
+  "decoder_version": "yolo11",
+  "nms": "class_aware",
+  "outputs": [
+    {
+      "name": "output0",
+      "type": "detection",
+      "shape": [1, 84, 8400],
+      "dshape": [
+        {"batch": 1},
+        {"num_features": 84},
+        {"num_boxes": 8400}
+      ],
+      "decoder": "ultralytics",
+      "encoding": "direct",
+      "normalized": true,
+      "score_format": "per_class",
+      "join_axis": 2,
+      "outputs": [
+        {
+          "name": "output_stride_8",
+          "type": "detection",
+          "shape": [1, 84, 6400],
+          "dshape": [{"batch": 1}, {"num_features": 84}, {"num_boxes": 6400}],
+          "dtype": "int8",
+          "quantization": {"scale": 0.00391, "zero_point": -128, "dtype": "int8"}
+        },
+        {
+          "name": "output_stride_16",
+          "type": "detection",
+          "shape": [1, 84, 1600],
+          "dshape": [{"batch": 1}, {"num_features": 84}, {"num_boxes": 1600}],
+          "dtype": "int8",
+          "quantization": {"scale": 0.00392, "zero_point": -128, "dtype": "int8"}
+        },
+        {
+          "name": "output_stride_32",
+          "type": "detection",
+          "shape": [1, 84, 400],
+          "dshape": [{"batch": 1}, {"num_features": 84}, {"num_boxes": 400}],
+          "dtype": "int8",
+          "quantization": {"scale": 0.00405, "zero_point": -122, "dtype": "int8"}
+        }
+      ]
     }
   ]
 }

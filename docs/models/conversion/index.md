@@ -1,6 +1,6 @@
 # Model Conversion
 
-Once a model has been trained in [EdgeFirst Studio](../../studio/index.md), it is exported in a portable framework-native form — a TensorFlow SavedModel or an ONNX graph. Before that model can run on an embedded NPU, FPGA, or accelerator, it must be **converted** into the binary format the target runtime expects: a quantized TFLite flatbuffer for NXP i.MX 8M Plus, a `.dvm` for the NXP Ara240 DNPU, a `.hef` for Hailo-8 / Hailo-8L, a Neutron-compiled flatbuffer for NXP eIQ Neutron silicon, a TensorRT engine for NVIDIA Jetson, a `.qnn.onnx` context binary for the Hexagon NPU in Qualcomm Dragonwing and Snapdragon processors, or a `.rknn` model for the NPU in the Rockchip RK3588.
+Once a model has been trained in [EdgeFirst Studio](../../studio/index.md), it is exported in a portable framework-native form — a TensorFlow SavedModel or an ONNX graph. Before that model can run on an embedded NPU, FPGA, or accelerator, it must be **converted** into the binary format the target runtime expects: a quantized TFLite flatbuffer for NXP i.MX 8M Plus, a `.dvm` for the NXP Ara240 DNPU, a `.hef` for Hailo-8 / Hailo-8L, a Neutron-compiled flatbuffer for NXP eIQ Neutron silicon, a TensorRT engine for NVIDIA Jetson, a `.qnn.onnx` context binary for the Hexagon NPU in Qualcomm Dragonwing and Snapdragon processors, a `.rknn` model for the NPU in the Rockchip RK3588, or a `.synap` model for the NPU in the Synaptics SL1680.
 
 EdgeFirst Studio packages this work as **Converter Apps**. A Converter App is launched directly from a completed training session's *Artifacts* tab. The app produces a deployment-ready artifact and embeds [EdgeFirst model metadata](../metadata.md) into it so that the runtime can decode the model's outputs without any per-target glue code.
 
@@ -60,6 +60,7 @@ Not every Converter App implements Smart Quantization the same way; the techniqu
 | [Neutron Converter](neutron.md) | Quantization is **inherited from the upstream TFLite Converter** — the Neutron stage is a re-encoder, not a quantizer. Smart split on Neutron also delivers a pipelining win (CPU decode threads run alongside NPU inference). |
 | [Qualcomm Converter](qualcomm.md) | Per-scale split (**Smart**) as on TFLite, or a **Logical** split that keeps box decoding on the NPU and gives `boxes`, `scores` and `mask_coefs` their own scales. Two further levers: **INT16 activations** (w8a16), and **TF-Enhanced + SeqMSE** quantization, which halves the INT8 loss on small-object datasets. The [optimization profiles](qualcomm.md#choosing-a-profile) set all three; Smart at INT8 is the default. |
 | [Rockchip RKNN Converter](rknn.md) | Per-stride split (**Smart**), with the box decoding on the CPU in the HAL, or a **Logical** split that keeps it on the NPU. Both give each stride its own output, because the RK3588 cannot represent a single 8,400-anchor output. Smart gives the best quantized accuracy. INT8, INT16 and FP16 precision, with a choice of calibration algorithm. |
+| [Synaptics SyNAP Converter](synap.md) | Per-scale split found from the graph: each stride's box and class convolution becomes its own output with its own `uint8` scale. DFL decoding, sigmoid and NMS run in float on the HAL. The `uint8-int16head` precision also quantizes the head branches as **INT16**. |
 | [TensorRT Converter](tensorrt.md) | **Not applicable** — Jetson is an FP16 target today. There is no INT8 quantization step to defeat; the converter bundles the ONNX graph for on-device engine build. |
 
 ## Available Converter Apps
@@ -73,6 +74,7 @@ Not every Converter App implements Smart Quantization the same way; the techniqu
 | [Hailo Converter](hailo.md) | Hailo-8 (26 TOPS), Hailo-8L (13 TOPS) | `.hef` Hailo Executable Format |
 | [Qualcomm Converter](qualcomm.md) | Qualcomm Dragonwing IQ-9075 / IQ-9100 and Snapdragon 8 Elite Gen 5 validated; further Dragonwing and Snapdragon processors in progress | `.qnn.onnx` with an embedded QNN context binary |
 | [Rockchip RKNN Converter](rknn.md) | Rockchip RK3588 / RK3588S | `.rknn` model with embedded EdgeFirst metadata |
+| [Synaptics SyNAP Converter](synap.md) | Synaptics SL1680 NPU (Toradex Luna SL1680 validated) | `.synap` SyNAP model |
 
 Every output artifact has its `edgefirst.json` and `labels.txt` embedded in it, so the runtime decoder needs nothing beyond the file itself. Picking the right Converter App is mostly a question of which target hardware you intend to deploy on; see the per-converter pages for Studio launch-form specifics, supported model architectures, and known limitations.
 

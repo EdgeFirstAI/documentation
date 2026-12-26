@@ -179,6 +179,10 @@ Converts a model into a `.rknn` model for the NPU in the Rockchip RK3588, as INT
 FP16, with per-stride output splitting. See
 [Rockchip RKNN Conversion](../models/conversion/rknn.md).
 
+#### Synaptics SyNAP Converter
+
+Converts a model into a `.synap` model for the NPU in the Synaptics SL1680, as uint8 or as uint8 with an int16 detection head, with per-stride output splitting. See [Synaptics SyNAP Conversion](../models/conversion/synap.md).
+
 ### EdgeFirst Profiler
 
 The on-target measurement engine. The Profiler runs the complete vision pipeline —

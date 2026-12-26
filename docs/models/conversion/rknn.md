@@ -27,7 +27,7 @@ The Rockchip RKNN Converter applies [Smart Quantization](/models/conversion/#sma
 ### Output Splitting
 
 - **Smart** (default) splits the detection head upstream, per stride, so each scale is quantized on its own. The raw box and score tensors of each stride are separate outputs, and the box decoding runs on the CPU in the EdgeFirst HAL. This gives the best quantized accuracy.
-- **Logical** keeps the box decoding on the NPU and produces one output per stride (`output_stride_8`, `output_stride_16` and `output_stride_32` for a 640×640 model). The metadata tells the runtime to join them into the model's single logical output, as described in [Model Metadata](/models/metadata/#merge-strategy).
+- **Logical** splits only at the model's logical outputs (boxes, scores and, for segmentation models, mask coefficients), so all compute stays on the NPU, including the box decoding, and each logical output has its own quantization parameters. Each logical output is kept per stride (`boxes_stride_8`, `scores_stride_8` and so on for a 640×640 model), and the metadata tells the runtime to join the strides, as described in [Model Metadata](/models/metadata/#merge-strategy).
 
 Choose Smart unless you have a reason to keep the box decoding on the NPU. The conversion never substitutes one option for the other: if the selected split cannot be applied, the conversion fails with a message naming the reason. Both options need the trainer's split hints, so end-to-end exports whose outputs are already-decoded detections cannot be converted. Outputs that the split does not cover, such as segmentation prototypes, are kept unchanged.
 
@@ -115,7 +115,6 @@ After the build, the converter also runs the converted model in Rockchip's simul
 - Models built by this converter have not been validated on RK3588 hardware yet; validation is in progress.
 - INT16 models do not run on `librknnrt` 2.5.0.
 - Logical outputs, and FP16 models with Smart splitting, are decoded by EdgeFirst HAL releases after 0.42.1. Smart INT8 and INT16 models are also decoded by earlier releases.
-- With Logical splitting, each stride's output shares one INT8 scale across boxes, scores and, for segmentation models, mask coefficients. For detection models the cost is small. For INT8 segmentation models the mask coefficients widen the range, which makes the boxes and scores less precise; use Smart splitting, INT16 or FP16 for segmentation.
 - Models without the trainer's split hints, such as end-to-end exports, cannot be converted.
 - A split is refused, with the reason, when the per-stride tensors do not have static shapes that match the model's input size, when the head has operators between the prediction convolutions and the merge that the converter does not handle, or when the model has more than one input. Logical splitting also needs ONNX opset 13 or later and a batch size of 1.
 - The `.rknn` bytes of two identical conversions differ slightly, so the file's checksum identifies one build, not the settings that produced it.

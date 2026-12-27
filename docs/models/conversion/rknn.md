@@ -77,7 +77,7 @@ The conversion also uploads two files to the training session, named after the m
 
 ### Model input
 
-The input of the model is NHWC, and `input.shape` in the metadata is the shape of the converted model. The compiled model normalizes its input itself, so the application passes camera pixels with no preprocessing.
+The input of the model is NHWC, and `input.shape` in the metadata is the shape of the converted model. The compiled model applies the normalization itself, so the application does not scale or normalize pixel values on the CPU. The frame still has to be prepared as the metadata records: resized or letterboxed to the input size, in the model's channel order, and in the input type of the table below.
 
 | Precision | Input | Range |
 |-----------|-------|-------|

@@ -344,6 +344,7 @@ letterbox
 letterboxed
 libgpiod
 libjpeg
+librknnrt
 lidar
 lidarpub
 lifecycle
@@ -391,6 +392,7 @@ mlops
 mm
 mmap
 mmcli
+mmse
 mmsegmentation
 modelinfo
 modelname
@@ -579,8 +581,10 @@ restful
 rewrites
 rgb
 rgba
+rknn
 roadmap
 robosense
+rockchip
 roi
 ros
 round-trip

@@ -67,3 +67,4 @@
 *[NAT]: Network Address Translation
 *[RCS]: Radar Cross-Section
 *[DBSCAN]: Density-Based Spatial Clustering of Applications with Noise
+*[MMSE]: Minimum Mean Squared Error

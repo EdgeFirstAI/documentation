@@ -616,7 +616,7 @@ For each logical output in outputs[]:
 
 The logical output's `join_axis` and the children's `type` and `stride` fields tell the HAL which merge to perform:
 
-- **Joins along `join_axis`** (e.g., an RKNN `output0` split per stride into `output_stride_8`, `output_stride_16` and `output_stride_32`): The children, in the order listed and each dequantized with its own `quantization`, are consecutive slices of the logical output along axis `join_axis` of the logical `shape`. Children have no `stride` field. Each child has the logical output's rank and its size on every other axis, and the children's sizes along `join_axis` add up to the logical size. The decode result is exactly that of the unsplit logical output. A decoder doesn't have to build the joined tensor: when the slices are independent, as anchors are, the HAL reads each child in place and combines the results, and it only concatenates when the decode needs the whole tensor.
+- **Joins along `join_axis`** (e.g., an RKNN `boxes` output split per stride into `boxes_stride_8`, `boxes_stride_16` and `boxes_stride_32`): The children, in the order listed and each dequantized with its own `quantization`, are consecutive slices of the logical output along axis `join_axis` of the logical `shape`. Children have no `stride` field. Each child has the logical output's rank and its size on every other axis, and the children's sizes along `join_axis` add up to the logical size. The decode result is exactly that of the unsplit logical output. A decoder doesn't have to build the joined tensor: when the slices are independent, as anchors are, it can read each child in place and combine the results, and it only has to concatenate when the decode needs the whole tensor.
 - **Channel sub-splits** (e.g., `boxes_xy` + `boxes_wh`): Concat along the channel dimension. Children have no `stride` field and the logical output has no `join_axis`. The concatenated result matches the logical output's `shape`.
 - **Per-scale splits** (e.g., `boxes_0` + `boxes_1` + `boxes_2`): Children carry `stride` fields. Flatten each child's spatial dimensions to a single axis (`H×W`), concat along that axis, then reshape and transpose so the merged result matches the logical output's `shape` and `dshape`. The `dshape` named dimensions on both the children and the logical parent disambiguate axis ordering (e.g., NCHW vs NHWC), so no layout assumptions are hard-coded.
 
@@ -1201,7 +1201,7 @@ Modern anchor-free detection using Distribution Focal Loss (DFL).
 - **DFL regression**: Converts 16-bin distribution to box coordinates (`encoding: dfl`)
 - **Direct coordinates**: YOLO26 uses reg_max=1 for direct 4-channel output (`encoding: direct`)
 - **Unified architecture**: Same decoder for YOLOv5, YOLOv8, YOLO11, YOLO26 — differences are captured by `encoding`, `score_format`, and `decoder_version`
-- **Combined output**: A single `type: detection` output of shape `[1, 4 + num_classes, num_boxes]` packs the boxes, already decoded in the graph (`encoding: direct`), ahead of the class scores. The HAL splits it on the feature axis. See [Example 9](#example-9-ultralytics-yolo11-detection-rknn-logical-joined-along-the-anchor-axis).
+- **Combined output**: A single `type: detection` output of shape `[1, 4 + num_classes, num_boxes]` packs the boxes, already decoded in the graph (`encoding: direct`), ahead of the class scores. The HAL splits it on the feature axis.
 
 **Decoding formula:**
 
@@ -2037,7 +2037,7 @@ ImageNet normalization, a top-left letterbox padded with 0.0 in the normalized d
 
 ### Example 9: Ultralytics YOLO11 Detection — RKNN (Logical, Joined Along the Anchor Axis)
 
-The RK3588 NPU cannot produce the 8,400-anchor `output0` of a 640×640 model as one tensor, so the RKNN converter splits the logical head along its anchor axis into one output per stride. The box decode (DFL and the anchor-point offsets) stays in the graph and runs on the NPU, so `output0` holds finished `xywh` boxes ahead of the 80 class scores (`encoding: direct`). The HAL's `ultralytics` decoder then applies the score threshold and NMS. `join_axis: 2` tells the HAL that the three outputs, each dequantized with its own quantization, are `output0` split along `num_boxes`. The HAL reads each output in place and runs NMS once over the candidates of all three, so the split costs no copy. A logical model small enough to run whole has the same `output0` with no children and no `join_axis`.
+The RK3588 NPU cannot produce the 8,400 anchors of a 640×640 model as one tensor, so the RKNN converter's Logical splitting keeps each logical output as one tensor per stride. The box decode (DFL and the anchor-point offsets) stays in the graph and runs on the NPU, so `boxes` holds finished, normalized `xywh` boxes (`encoding: direct`) and `scores` holds the class scores with the sigmoid applied. The HAL's `ultralytics` decoder then applies the score threshold and NMS. `join_axis: 2` on each logical output tells the HAL that its three children, each dequantized with its own quantization, are that output split along `num_boxes`. The children of `boxes` and `scores` are listed in the same stride order, so anchor `i` of the joined `boxes` belongs with anchor `i` of the joined `scores`. A segmentation model adds a `mask_coefs` logical output joined the same way, beside an unsplit `protos` output.
 
 ```json
 {
@@ -2046,43 +2046,84 @@ The RK3588 NPU cannot produce the 8,400-anchor `output0` of a 640×640 model as 
   "nms": "class_aware",
   "outputs": [
     {
-      "name": "output0",
-      "type": "detection",
-      "shape": [1, 84, 8400],
+      "name": "boxes",
+      "type": "boxes",
+      "shape": [1, 4, 8400],
       "dshape": [
         {"batch": 1},
-        {"num_features": 84},
+        {"box_coords": 4},
         {"num_boxes": 8400}
       ],
       "decoder": "ultralytics",
       "encoding": "direct",
       "normalized": true,
-      "score_format": "per_class",
       "join_axis": 2,
       "outputs": [
         {
-          "name": "output_stride_8",
-          "type": "detection",
-          "shape": [1, 84, 6400],
-          "dshape": [{"batch": 1}, {"num_features": 84}, {"num_boxes": 6400}],
+          "name": "boxes_stride_8",
+          "type": "boxes",
+          "shape": [1, 4, 6400],
+          "dshape": [{"batch": 1}, {"box_coords": 4}, {"num_boxes": 6400}],
           "dtype": "int8",
           "quantization": {"scale": 0.00391, "zero_point": -128, "dtype": "int8"}
         },
         {
-          "name": "output_stride_16",
-          "type": "detection",
-          "shape": [1, 84, 1600],
-          "dshape": [{"batch": 1}, {"num_features": 84}, {"num_boxes": 1600}],
+          "name": "boxes_stride_16",
+          "type": "boxes",
+          "shape": [1, 4, 1600],
+          "dshape": [{"batch": 1}, {"box_coords": 4}, {"num_boxes": 1600}],
           "dtype": "int8",
-          "quantization": {"scale": 0.00392, "zero_point": -128, "dtype": "int8"}
+          "quantization": {"scale": 0.00389, "zero_point": -128, "dtype": "int8"}
         },
         {
-          "name": "output_stride_32",
-          "type": "detection",
-          "shape": [1, 84, 400],
-          "dshape": [{"batch": 1}, {"num_features": 84}, {"num_boxes": 400}],
+          "name": "boxes_stride_32",
+          "type": "boxes",
+          "shape": [1, 4, 400],
+          "dshape": [{"batch": 1}, {"box_coords": 4}, {"num_boxes": 400}],
           "dtype": "int8",
-          "quantization": {"scale": 0.00405, "zero_point": -122, "dtype": "int8"}
+          "quantization": {"scale": 0.00403, "zero_point": -123, "dtype": "int8"}
+        }
+      ]
+    },
+    {
+      "name": "scores",
+      "type": "scores",
+      "shape": [1, 80, 8400],
+      "dshape": [
+        {"batch": 1},
+        {"num_classes": 80},
+        {"num_boxes": 8400}
+      ],
+      "decoder": "ultralytics",
+      "score_format": "per_class",
+      "join_axis": 2,
+      "outputs": [
+        {
+          "name": "scores_stride_8",
+          "type": "scores",
+          "shape": [1, 80, 6400],
+          "dshape": [{"batch": 1}, {"num_classes": 80}, {"num_boxes": 6400}],
+          "dtype": "int8",
+          "quantization": {"scale": 0.00297, "zero_point": -128, "dtype": "int8"},
+          "activation_applied": "sigmoid"
+        },
+        {
+          "name": "scores_stride_16",
+          "type": "scores",
+          "shape": [1, 80, 1600],
+          "dshape": [{"batch": 1}, {"num_classes": 80}, {"num_boxes": 1600}],
+          "dtype": "int8",
+          "quantization": {"scale": 0.0035, "zero_point": -128, "dtype": "int8"},
+          "activation_applied": "sigmoid"
+        },
+        {
+          "name": "scores_stride_32",
+          "type": "scores",
+          "shape": [1, 80, 400],
+          "dshape": [{"batch": 1}, {"num_classes": 80}, {"num_boxes": 400}],
+          "dtype": "int8",
+          "quantization": {"scale": 0.0037, "zero_point": -128, "dtype": "int8"},
+          "activation_applied": "sigmoid"
         }
       ]
     }

@@ -47,6 +47,7 @@
     | **Ara2 Converter** | NXP Ara240 DNPU | `.dvm` Dataflow Virtual Machine binary | [Ara2 Converter](../../models/conversion/ara2.md) |
     | **Hailo Converter** | Hailo-8 (26 TOPS), Hailo-8L (13 TOPS) | `.hef` Hailo Executable Format | [Hailo Converter](../../models/conversion/hailo.md) |
     | **Rockchip RKNN Converter** | Rockchip RK3588 / RK3588S | `.rknn` model with embedded metadata | [Rockchip RKNN Converter](../../models/conversion/rknn.md) |
+    | **Synaptics SyNAP Converter** | Synaptics SL1680 | `.synap` model with embedded metadata | [Synaptics SyNAP Converter](../../models/conversion/synap.md) |
 
 8. All converted models should appear listed under the model artifacts of the training session card.
 

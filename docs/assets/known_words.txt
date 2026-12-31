@@ -344,6 +344,7 @@ letterbox
 letterboxed
 libgpiod
 libjpeg
+librknnrt
 lidar
 lidarpub
 lifecycle
@@ -359,6 +360,7 @@ losslessly
 lossy
 lsusb
 luma
+luna
 lvis
 lz4
 macos
@@ -391,6 +393,7 @@ mlops
 mm
 mmap
 mmcli
+mmse
 mmsegmentation
 modelinfo
 modelname
@@ -579,8 +582,10 @@ restful
 rewrites
 rgb
 rgba
+rknn
 roadmap
 robosense
+rockchip
 roi
 ros
 round-trip
@@ -645,6 +650,8 @@ sudo
 superset
 symlink
 symlinks
+synap
+synaptics
 sync_file
 synchronizers
 synset

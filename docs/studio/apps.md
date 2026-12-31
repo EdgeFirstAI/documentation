@@ -173,6 +173,16 @@ Compiles a model into a `.hef` Hailo Executable Format binary for Hailo-8 and Ha
 NPUs, with structurally-required per-scale Smart Quantization. See
 [Hailo Conversion](../models/conversion/hailo.md).
 
+#### Rockchip RKNN Converter
+
+Converts a model into a `.rknn` model for the NPU in the Rockchip RK3588, as INT8, INT16 or
+FP16, with per-stride output splitting. See
+[Rockchip RKNN Conversion](../models/conversion/rknn.md).
+
+#### Synaptics SyNAP Converter
+
+Converts a model into a `.synap` model for the NPU in the Synaptics SL1680, as uint8 or as uint8 with an int16 detection head, with per-stride output splitting. See [Synaptics SyNAP Conversion](../models/conversion/synap.md).
+
 ### EdgeFirst Profiler
 
 The on-target measurement engine. The Profiler runs the complete vision pipeline —

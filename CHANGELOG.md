@@ -28,6 +28,7 @@ file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.
 
 ### Changed
 
+- **Perception developer examples** (`perception/dev/index.md`, `perception/dev/examples/*.md`): the samples decode messages with `from_cdr` from EdgeFirst Schemas, the Rust point cloud example reads fields through the `DynPointCloud` helper, the Model example covers the `model/output` topic, and remote connections take the device hostname, which the samples use as the topic namespace.
 - **EdgeFirst Studio links follow the docs version**: pages write `instance.edgefirst.studio`, which the build replaces with `test.edgefirst.studio`, `stage.edgefirst.studio` or `edgefirst.studio` for the branch being published, so `test`, `stage`, `saas` and `main` hold identical content. Literal hosts are kept for pages about a specific instance and for production-only content such as public datasets. A strict build fails on hyperlinks to `test.edgefirst.studio` or `stage.edgefirst.studio`.
 - **Branch workflow** (`CONTRIBUTING.md`): pull requests target `test`, and a `promote` workflow opens the `test` → `stage` → `saas` → `main` promotion pull requests, each leaving the target identical to the source. A branch guard on pull requests rejects history from `stage`, `saas` or `main` entering `test` and promotions out of order.
 - **Letterbox placement spelled `topleft`** (`models/metadata.md`): `input.preprocessing.letterbox.placement` takes `center` or `topleft`. HAL 0.36.0 wrote `top_left`, which the HAL no longer reads, so models carrying it must be updated (EDGEAI-2360).

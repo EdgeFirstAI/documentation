@@ -129,6 +129,8 @@ nav:
       - models/conversion/ara2.md
       - models/conversion/hailo.md
       - models/conversion/qualcomm.md
+      - models/conversion/rknn.md
+      - models/conversion/synap.md
     - Model Validation:
       - Validating Vision Models:
         - models/validation/vision/managed.md
